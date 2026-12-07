@@ -169,6 +169,8 @@ footer {
     margin-top: 40px;
 }
 
+details details { margin-left: 12px; }
+
 summary { color: var(--dtText); }
 
 /* 用語録ページスタイル */
