@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEON FEVER SLOT - Arcade Medal Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --reel-height: 228px;
+            --cell-height: 76px;
+        }
+
+        @media (min-width: 640px) {
+            :root {
+                --reel-height: 258px;
+                --cell-height: 86px;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #050811;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.14), transparent 52%),
+                radial-gradient(circle at 50% 100%, rgba(250, 204, 21, 0.08), transparent 48%),
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-digital {
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* Cabinet frame & mode themes */
+        .cabinet-frame {
+            background: linear-gradient(180deg, #111827 0%, #0b1120 45%, #070b14 100%);
+            border: 2px solid rgba(56, 189, 248, 0.45);
+            box-shadow:
+                0 0 28px rgba(14, 165, 233, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 20px 50px rgba(0, 0, 0, 0.65);
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .cabinet-frame.mode-chance {
+            background: linear-gradient(180deg, #211042 0%, #140a2b 50%, #090616 100%);
+            border-color: rgba(192, 132, 252, 0.85);
+            box-shadow:
+                0 0 38px rgba(168, 85, 247, 0.42),
+                0 0 16px rgba(34, 211, 238, 0.32),
+                inset 0 0 24px rgba(168, 85, 247, 0.18);
+        }
+
+        .cabinet-frame.mode-fever {
+            background: linear-gradient(180deg, #330c10 0%, #1d070a 50%, #0f0406 100%);
+            border-color: rgba(251, 191, 36, 0.9);
+            box-shadow:
+                0 0 42px rgba(239, 68, 68, 0.48),
+                0 0 22px rgba(251, 191, 36, 0.4),
+                inset 0 0 28px rgba(239, 68, 68, 0.22);
+        }
+
+        .cabinet-frame.mode-final {
+            background: linear-gradient(180deg, #2b1d05 0%, #1b0b29 52%, #0c0614 100%);
+            border-color: #fde047;
+            animation: rainbowBorder 1.8s linear infinite;
+        }
+
+        @keyframes rainbowBorder {
+            0% { box-shadow: 0 0 42px rgba(250, 204, 21, 0.65), inset 0 0 24px rgba(250, 204, 21, 0.2); border-color: #fde047; }
+            33% { box-shadow: 0 0 42px rgba(244, 114, 182, 0.65), inset 0 0 24px rgba(244, 114, 182, 0.2); border-color: #f472b6; }
+            66% { box-shadow: 0 0 42px rgba(34, 211, 238, 0.65), inset 0 0 24px rgba(34, 211, 238, 0.2); border-color: #22d3ee; }
+            100% { box-shadow: 0 0 42px rgba(250, 204, 21, 0.65), inset 0 0 24px rgba(250, 204, 21, 0.2); border-color: #fde047; }
+        }
+
+        /* Neon title glow */
+        .neon-title {
+            text-shadow: 0 0 10px rgba(34, 211, 238, 0.7), 0 0 22px rgba(56, 189, 248, 0.45);
+        }
+        .mode-chance .neon-title {
+            text-shadow: 0 0 12px rgba(192, 132, 252, 0.85), 0 0 26px rgba(34, 211, 238, 0.5);
+        }
+        .mode-fever .neon-title,
+        .mode-final .neon-title {
+            text-shadow: 0 0 12px rgba(251, 191, 36, 0.9), 0 0 28px rgba(239, 68, 68, 0.75);
+        }
+
+        /* Credit focal panel */
+        .credit-panel {
+            background: linear-gradient(180deg, rgba(2, 6, 23, 0.95) 0%, rgba(15, 23, 42, 0.88) 100%);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.8);
+        }
+
+        .credit-glow {
+            color: #fde047;
+            text-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+        }
+
+        /* Reel window and drum shading */
+        .reel-window-shell {
+            background: #020617;
+            border: 2px solid rgba(100, 116, 139, 0.5);
+            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .reel-window-shell.reach-glow {
+            border-color: #fde047;
+            box-shadow:
+                0 0 22px rgba(250, 204, 21, 0.65),
+                inset 0 0 20px rgba(250, 204, 21, 0.25);
+            animation: reachPulse 0.45s ease-in-out infinite alternate;
+        }
+
+        @keyframes reachPulse {
+            from { box-shadow: 0 0 14px rgba(250, 204, 21, 0.45), inset 0 0 12px rgba(250, 204, 21, 0.15); }
+            to { box-shadow: 0 0 30px rgba(239, 68, 68, 0.8), inset 0 0 22px rgba(250, 204, 21, 0.35); }
+        }
+
+        .reel-col {
+            position: relative;
+            height: var(--reel-height);
+            overflow: hidden;
+            background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 22%, #ffffff 50%, #f1f5f9 78%, #cbd5e1 100%);
+            border-radius: 10px;
+        }
+
+        /* Cylindrical 3D drum shadow overlay */
+        .reel-col::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(
+                180deg,
+                rgba(2, 6, 23, 0.62) 0%,
+                rgba(2, 6, 23, 0.12) 18%,
+                rgba(255, 255, 255, 0.12) 48%,
+                rgba(2, 6, 23, 0.12) 82%,
+                rgba(2, 6, 23, 0.65) 100%
+            );
+            z-index: 4;
+            border-radius: 10px;
+        }
+
+        .reel-strip {
+            display: flex;
+            flex-direction: column;
+            will-change: transform;
+        }
+
+        .symbol-cell {
+            height: var(--cell-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            position: relative;
+            z-index: 2;
+        }
+
+        .symbol-emoji {
+            font-size: 2.35rem;
+            line-height: 1;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+            transition: transform 0.2s ease;
+        }
+
+        @media (min-width: 640px) {
+            .symbol-emoji {
+                font-size: 2.75rem;
+            }
+        }
+
+        /* Styled BAR emblem */
+        .symbol-bar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.02rem;
+            letter-spacing: 0.08em;
+            color: #fde047;
+            background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
+            border: 2.5px solid #f59e0b;
+            border-radius: 8px;
+            padding: 6px 10px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        @media (min-width: 640px) {
+            .symbol-bar {
+                font-size: 1.15rem;
+                padding: 7px 12px;
+            }
+        }
+
+        /* Highlighted winning & scatter cells */
+        .symbol-cell.win-cell {
+            background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, rgba(250, 204, 21, 0.25) 68%, transparent 100%);
+            animation: winCellPulse 0.42s ease-in-out infinite alternate;
+        }
+
+        .symbol-cell.win-cell > * {
+            transform: scale(1.12);
+        }
+
+        .symbol-cell.scatter-cell {
+            background: radial-gradient(circle, rgba(244, 114, 182, 0.72) 0%, rgba(236, 72, 153, 0.22) 70%, transparent 100%);
+            box-shadow: inset 0 0 0 3px #ec4899;
+            border-radius: 10px;
+            animation: winCellPulse 0.48s ease-in-out infinite alternate;
+        }
+
+        @keyframes winCellPulse {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.3); }
+        }
+
+        /* Numbered payline badges (1-5) */
+        .line-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 800;
+            font-size: 0.72rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.85);
+            color: rgba(148, 163, 184, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .line-badge.active {
+            color: #020617;
+            border-color: #ffffff;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .line-badge.win {
+            animation: badgeFlash 0.26s ease-in-out infinite alternate;
+            transform: scale(1.18);
+        }
+
+        @keyframes badgeFlash {
+            from { filter: brightness(1); transform: scale(1.12); }
+            to { filter: brightness(1.55); transform: scale(1.26); }
+        }
+
+        /* SVG payline flash */
+        .svg-line-win {
+            animation: lineSvgFlash 0.28s ease-in-out infinite alternate;
+        }
+
+        @keyframes lineSvgFlash {
+            from { opacity: 0.55; stroke-width: 5.5; }
+            to { opacity: 1; stroke-width: 8; }
+        }
+
+        /* Arcade push buttons */
+        .btn-arcade {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.05em;
+            transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+            user-select: none;
+        }
+
+        .btn-arcade:active:not(:disabled) {
+            transform: translateY(3px) scale(0.98);
+        }
+
+        .btn-arcade:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            filter: grayscale(0.45);
+        }
+
+        .btn-bet {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border: 1.5px solid #64748b;
+            box-shadow: 0 4px 0 #0f172a, 0 6px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-max {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            border: 1.5px solid #fde68a;
+            box-shadow: 0 4px 0 #78350f, 0 6px 16px rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-spin {
+            background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+            border: 2px solid #cffafe;
+            box-shadow: 0 5px 0 #0c4a6e, 0 8px 22px rgba(14, 165, 233, 0.45);
+        }
+
+        .mode-chance .btn-spin {
+            background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+            border-color: #f3e8ff;
+            box-shadow: 0 5px 0 #4c1d95, 0 8px 22px rgba(168, 85, 247, 0.55);
+        }
+
+        .mode-fever .btn-spin {
+            background: linear-gradient(180deg, #f97316 0%, #dc2626 100%);
+            border-color: #fef08a;
+            box-shadow: 0 5px 0 #7f1d1d, 0 8px 22px rgba(239, 68, 68, 0.55);
+        }
+
+        .mode-final .btn-spin {
+            background: linear-gradient(90deg, #f59e0b, #ec4899, #22d3ee, #f59e0b);
+            background-size: 200% 100%;
+            border-color: #fef08a;
+            box-shadow: 0 5px 0 #713f12, 0 8px 24px rgba(250, 204, 21, 0.65);
+            animation: rainbowSlide 1.8s linear infinite;
+        }
+
+        @keyframes rainbowSlide {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .stop-btn {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+            border: 1.5px solid #64748b;
+            box-shadow: 0 3px 0 #0f172a;
+            transition: all 0.1s ease;
+        }
+
+        .stop-btn.armed {
+            background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+            border-color: #fecdd3;
+            color: #fff;
+            box-shadow: 0 3px 0 #881337, 0 0 12px rgba(244, 63, 94, 0.55);
+        }
+
+        .stop-btn:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+
+        /* Fever Gauge near-full pulse */
+        .gauge-near-full {
+            border-color: #fde047 !important;
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
+            animation: gaugeGlow 0.9s ease-in-out infinite alternate;
+        }
+
+        @keyframes gaugeGlow {
+            from { box-shadow: 0 0 8px rgba(250, 204, 21, 0.25); }
+            to { box-shadow: 0 0 20px rgba(250, 204, 21, 0.65); }
+        }
+
+        /* Final Spin rainbow bar */
+        .final-spin-strip {
+            background: linear-gradient(90deg, #facc15, #f472b6, #22d3ee, #4ade80, #facc15);
+            background-size: 250% 100%;
+            animation: rainbowSlide 1.5s linear infinite;
+            color: #020617;
+        }
+
+        /* Floating popups */
+        .float-popup {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            white-space: nowrap;
+            z-index: 20;
+        }
+
+        .float-popup.show {
+            animation: floatUpFade 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes floatUpFade {
+            0% { opacity: 0; transform: translateY(8px) scale(0.75); }
+            18% { opacity: 1; transform: translateY(-4px) scale(1.08); }
+            72% { opacity: 1; transform: translateY(-18px) scale(1); }
+            100% { opacity: 0; transform: translateY(-30px) scale(0.92); }
+        }
+
+        /* Cut-in overlay inside reel frame */
+        .cutin-overlay {
+            background: rgba(2, 6, 23, 0.86);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 30;
+        }
+
+        .cutin-overlay.active {
+            opacity: 1;
+        }
+
+        .cutin-overlay.active .cutin-card {
+            animation: cutinPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes cutinPop {
+            0% { transform: scale(0.72); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* LED energy blocks */
+        .energy-block {
+            height: 12px;
+            border-radius: 3px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            transition: background-color 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .energy-block.lit-high {
+            background: linear-gradient(180deg, #4ade80, #16a34a);
+            border-color: #bbf7d0;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.55);
+        }
+
+        .energy-block.lit-mid {
+            background: linear-gradient(180deg, #fbbf24, #d97706);
+            border-color: #fef08a;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+        }
+
+        .energy-block.lit-low {
+            background: linear-gradient(180deg, #f87171, #dc2626);
+            border-color: #fecaca;
+            box-shadow: 0 0 9px rgba(248, 113, 113, 0.75);
+        }
+
+        /* Compact neon audio volume sliders */
+        .vol-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 9999px;
+            outline: none;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .vol-slider.muted {
+            opacity: 0.4;
+        }
+
+        /* 0-1000% slider track with subtle ticks at 100% (10%), 200% (20%), and 500% (50%) */
+        .vol-bgm {
+            background:
+                linear-gradient(90deg,
+                    transparent calc(10% - 0.5px), rgba(255, 255, 255, 0.55) 10%, transparent calc(10% + 0.5px),
+                    transparent calc(20% - 0.5px), rgba(255, 255, 255, 0.25) 20%, transparent calc(20% + 0.5px),
+                    transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.4) 50%, transparent calc(50% + 0.5px)),
+                linear-gradient(90deg, #f59e0b var(--vol-pct, 8%), #1e293b var(--vol-pct, 8%));
+        }
+
+        .vol-sfx {
+            background:
+                linear-gradient(90deg,
+                    transparent calc(10% - 0.5px), rgba(255, 255, 255, 0.55) 10%, transparent calc(10% + 0.5px),
+                    transparent calc(20% - 0.5px), rgba(255, 255, 255, 0.25) 20%, transparent calc(20% + 0.5px),
+                    transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.4) 50%, transparent calc(50% + 0.5px)),
+                linear-gradient(90deg, #22d3ee var(--vol-pct, 8%), #1e293b var(--vol-pct, 8%));
+        }
+
+        /* Compact BGM track selector pills */
+        .track-pill {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(71, 85, 105, 0.65);
+            background: rgba(15, 23, 42, 0.7);
+            color: #94a3b8;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .track-pill:hover {
+            color: #e2e8f0;
+            border-color: rgba(148, 163, 184, 0.8);
+        }
+
+        .track-pill.active {
+            color: #fef08a;
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(251, 191, 36, 0.85);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+        }
+
+        .track-pill.active.overridden {
+            color: #cbd5e1;
+            background: rgba(51, 65, 85, 0.55);
+            border-color: rgba(148, 163, 184, 0.65);
+            box-shadow: none;
+        }
+
+        .vol-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 9999px;
+            border: 1.5px solid #ffffff;
+            cursor: pointer;
+        }
+
+        .vol-bgm::-webkit-slider-thumb {
+            background: #fbbf24;
+            box-shadow: 0 0 7px rgba(251, 191, 36, 0.75);
+        }
+
+        .vol-sfx::-webkit-slider-thumb {
+            background: #22d3ee;
+            box-shadow: 0 0 7px rgba(34, 211, 238, 0.75);
+        }
+
+        .vol-slider::-moz-range-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 9999px;
+            border: 1.5px solid #ffffff;
+            cursor: pointer;
+        }
+
+        .vol-bgm::-moz-range-thumb {
+            background: #fbbf24;
+            box-shadow: 0 0 7px rgba(251, 191, 36, 0.75);
+        }
+
+        .vol-sfx::-moz-range-thumb {
+            background: #22d3ee;
+            box-shadow: 0 0 7px rgba(34, 211, 238, 0.75);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center py-2 px-2 sm:py-4 sm:px-3">
+
+    <!-- Main Arcade Slot Cabinet -->
+    <main id="cabinet" class="cabinet-frame w-full max-w-[460px] rounded-2xl p-2.5 sm:p-4 flex flex-col gap-2.5 relative">
+
+        <!-- Header: Clean Neon Logo + Sound Toggle (no blinking dot) -->
+        <header class="flex items-center justify-between gap-2 px-0.5">
+            <div class="flex flex-col leading-tight">
+                <h1 id="gameTitle" class="font-digital neon-title text-lg sm:text-xl font-black tracking-wider text-cyan-300">
+                    NEON FEVER SLOT
+                </h1>
+                <span class="text-[10px] font-semibold tracking-[0.2em] text-slate-400">
+                    ARCADE MEDAL EDITION
+                </span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="bgmBtn" type="button"
+                    class="font-digital text-[9px] font-bold tracking-wider px-2 py-1 rounded-lg bg-slate-950/80 border border-slate-700/80 text-amber-300 hover:border-amber-400/70 transition-colors cursor-pointer">
+                    BGM ON
+                </button>
+                <button id="soundBtn" type="button"
+                    class="font-digital text-[9px] font-bold tracking-wider px-2 py-1 rounded-lg bg-slate-950/80 border border-slate-700/80 text-cyan-300 hover:border-cyan-400/70 transition-colors cursor-pointer">
+                    SFX ON
+                </button>
+            </div>
+        </header>
+
+        <!-- Compact Audio Volume Mixer (Stacked BGM / SFX full-width sliders, 0-1000% + BGM track selector) -->
+        <div class="flex flex-col gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950/65 border border-slate-800/85">
+            <div class="flex flex-col gap-1.5">
+                <label class="flex items-center gap-2 min-w-0">
+                    <span class="font-digital text-[9px] font-bold tracking-wider text-amber-300/90 w-7 shrink-0">BGM</span>
+                    <input id="bgmVolSlider" type="range" min="0" max="1000" value="80" aria-label="BGM Volume"
+                        class="vol-slider vol-bgm flex-1 min-w-0">
+                    <span id="bgmVolText" class="font-digital text-[9px] font-bold text-slate-300 w-11 text-right shrink-0">80%</span>
+                </label>
+                <label class="flex items-center gap-2 min-w-0">
+                    <span class="font-digital text-[9px] font-bold tracking-wider text-cyan-300/90 w-7 shrink-0">SFX</span>
+                    <input id="sfxVolSlider" type="range" min="0" max="1000" value="80" aria-label="SFX Volume"
+                        class="vol-slider vol-sfx flex-1 min-w-0">
+                    <span id="sfxVolText" class="font-digital text-[9px] font-bold text-slate-300 w-11 text-right shrink-0">80%</span>
+                </label>
+                <!-- Subtle aligned tick guide (0% / 100% / 200% / 500% / 1000%) -->
+                <div class="flex items-center gap-2 -mt-0.5 select-none pointer-events-none">
+                    <span class="w-7 shrink-0"></span>
+                    <div class="relative flex-1 h-2.5 text-[7px] font-digital font-bold text-slate-500 leading-none">
+                        <span class="absolute left-0">0</span>
+                        <span class="absolute left-[10%] -translate-x-1/2 text-slate-400">100</span>
+                        <span class="hidden sm:inline absolute left-[20%] -translate-x-1/2">200</span>
+                        <span class="absolute left-[50%] -translate-x-1/2 text-slate-400">500</span>
+                        <span class="absolute right-0">1000%</span>
+                    </div>
+                    <span class="w-11 shrink-0"></span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/75 h-6 overflow-hidden whitespace-nowrap">
+                <div class="flex items-center gap-1 min-w-0 shrink-0">
+                    <span class="font-digital text-[8px] font-bold tracking-widest text-slate-400 mr-0.5 shrink-0">BGM</span>
+                    <button type="button" class="track-pill active shrink-0" data-track="NEON">1 NEON</button>
+                    <button type="button" class="track-pill shrink-0" data-track="RETRO">2 RETRO</button>
+                    <button type="button" class="track-pill shrink-0" data-track="LOUNGE">3 LOUNGE</button>
+                </div>
+                <span id="bgmLiveBadge" class="hidden shrink-0 whitespace-nowrap font-digital text-[8px] font-extrabold tracking-wider px-1.5 py-0.5 rounded border border-purple-400/70 bg-purple-500/20 text-purple-200 leading-none">
+                    FEVER
+                </span>
+            </div>
+        </div>
+
+        <!-- Compact Always-Visible Paytable (Top section above counters) -->
+        <section id="paytableBox" class="rounded-xl bg-slate-950/75 border border-slate-800/90 px-2.5 py-1.5 shrink-0">
+            <div class="grid grid-cols-4 gap-x-1.5 sm:gap-x-2 gap-y-1 text-[9px] sm:text-[11px] font-semibold whitespace-nowrap tabular-nums">
+                <div class="flex items-center justify-between">
+                    <span>7️⃣×3</span>
+                    <span id="paySeven" class="font-digital text-amber-300">100x</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="font-digital text-[8px] sm:text-[9px] text-amber-300 border border-amber-400/70 rounded px-1">BAR</span>
+                    <span id="payBar" class="font-digital text-sky-300">20x</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>💎×3</span>
+                    <span id="payDiamond" class="font-digital text-cyan-300">10x</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>🔔×3</span>
+                    <span id="payBell" class="font-digital text-yellow-200">4x</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>🍉×3</span>
+                    <span id="payWatermelon" class="font-digital text-emerald-300">2x</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>🍒 LINE</span>
+                    <span id="payCherry" class="font-digital text-pink-300">4/2x</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>🍒 3+</span>
+                    <span id="payScatter" class="font-digital text-pink-400">1/2x</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>🔄×3</span>
+                    <span id="payReplay" class="font-digital text-emerald-400">FREE</span>
+                </div>
+            </div>
+            <div class="mt-1 pt-1 border-t border-slate-800/80 text-[8px] sm:text-[9px] text-slate-400 text-center tracking-wide whitespace-nowrap truncate">
+                1B:L2 · 2B:L1-3 · 3B:ALL5 · 🍒+PAIR=2x · CHANCE/FEVER×3
+            </div>
+        </section>
+
+        <!-- Primary Focal Panel: BET / WIN / SPINS Row above Large CREDIT (Right above reels) -->
+        <section class="credit-panel rounded-xl px-3 py-2 sm:py-2.5 relative shrink-0">
+            <!-- Compact 3-Column Sub Stats: BET / WIN / SPINS -->
+            <div class="grid grid-cols-3 gap-1.5 mb-2 pb-2 border-b border-slate-700/60 text-center">
+                <div class="bg-slate-950/60 rounded-lg py-1 px-1.5 border border-slate-800">
+                    <div class="text-[9px] font-digital tracking-widest text-slate-400">BET</div>
+                    <div id="bet" class="font-digital text-sm sm:text-base font-extrabold text-cyan-300 leading-tight whitespace-nowrap tabular-nums">3</div>
+                </div>
+                <div class="bg-slate-950/60 rounded-lg py-1 px-1.5 border border-slate-800">
+                    <div class="text-[9px] font-digital tracking-widest text-slate-400">WIN</div>
+                    <div id="win" class="font-digital text-sm sm:text-base font-extrabold text-emerald-300 leading-tight whitespace-nowrap tabular-nums">0</div>
+                </div>
+                <div class="bg-slate-950/60 rounded-lg py-1 px-1.5 border border-slate-800">
+                    <div class="text-[9px] font-digital tracking-widest text-slate-400">SPINS</div>
+                    <div id="spins" class="font-digital text-sm sm:text-base font-extrabold text-slate-200 leading-tight whitespace-nowrap tabular-nums">0</div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-0.5 h-5 overflow-hidden whitespace-nowrap">
+                <span class="text-[10px] font-digital font-bold tracking-[0.2em] text-amber-300/80 shrink-0">CREDIT (MEDALS)</span>
+                <span id="freeSpinBadge"
+                    class="hidden shrink-0 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-digital font-extrabold bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 tracking-wider leading-none whitespace-nowrap tabular-nums">
+                    FREE SPIN × 0
+                </span>
+            </div>
+
+            <!-- Centered Large Credit Readout + Floating Coin Delta Popup (No '!') -->
+            <div class="relative flex items-center justify-center h-10 sm:h-12">
+                <div id="credit" class="font-digital credit-glow text-4xl sm:text-5xl font-black tracking-wider leading-none whitespace-nowrap tabular-nums">
+                    100
+                </div>
+                <span id="winPopup" class="float-popup text-lg sm:text-xl text-emerald-300 right-2 sm:right-6 top-0 drop-shadow-[0_2px_6px_rgba(16,185,129,0.75)]">
+                </span>
+            </div>
+        </section>
+
+        <!-- Reel Section: Left Badges + 3x3 Reel Window + Right Badges -->
+        <section class="relative flex flex-col gap-1.5">
+            <div id="reelFrame" class="flex items-center gap-1.5 sm:gap-2">
+
+                <!-- Left Payline Number Badges (Order matches lines hitting left side: 4, 1, 2, 3, 5) -->
+                <div class="flex flex-col justify-between py-2 self-stretch shrink-0">
+                    <div class="line-badge" data-line="4" style="color:#f472b6">4</div>
+                    <div class="line-badge" data-line="1" style="color:#22d3ee">1</div>
+                    <div class="line-badge" data-line="2" style="color:#4ade80">2</div>
+                    <div class="line-badge" data-line="3" style="color:#fb923c">3</div>
+                    <div class="line-badge" data-line="5" style="color:#facc15">5</div>
+                </div>
+
+                <!-- 3x3 Glass Reel Window -->
+                <div id="reelShell" class="reel-window-shell relative flex-1 rounded-xl p-1.5 overflow-hidden">
+                    <div class="grid grid-cols-3 gap-1.5 relative">
+                        <div id="reel0" class="reel-col">
+                            <div class="reel-strip"></div>
+                        </div>
+                        <div id="reel1" class="reel-col">
+                            <div class="reel-strip"></div>
+                        </div>
+                        <div id="reel2" class="reel-col">
+                            <div class="reel-strip"></div>
+                        </div>
+                    </div>
+
+                    <!-- SVG Neon Payline Overlay -->
+                    <svg id="paylineSvg" viewBox="0 0 300 300" preserveAspectRatio="none"
+                        class="absolute inset-1.5 w-[calc(100%-0.75rem)] h-[calc(100%-0.75rem)] pointer-events-none z-10">
+                    </svg>
+
+                    <!-- Non-blocking Cut-In Banner Overlay -->
+                    <div id="cutinOverlay" class="cutin-overlay absolute inset-0 rounded-xl flex items-center justify-center p-3">
+                        <div class="cutin-card w-full max-w-[260px] rounded-xl border-2 border-amber-300/90 bg-slate-950/95 px-4 py-3 text-center shadow-[0_0_30px_rgba(250,204,21,0.45)]">
+                            <div id="cutinSub" class="font-digital text-[10px] tracking-[0.22em] text-cyan-300 font-bold mb-1">
+                                BONUS
+                            </div>
+                            <div id="cutinMain" class="font-digital text-xl sm:text-2xl font-black tracking-wide text-amber-300 leading-tight">
+                                FEVER TIME
+                            </div>
+                            <div id="cutinDesc" class="mt-1.5 text-[11px] font-semibold text-slate-200 leading-snug">
+                                ENERGY 100% · BET ×3
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Payline Number Badges (Order matches lines hitting right side: 5, 1, 2, 3, 4) -->
+                <div class="flex flex-col justify-between py-2 self-stretch shrink-0">
+                    <div class="line-badge" data-line="5" style="color:#facc15">5</div>
+                    <div class="line-badge" data-line="1" style="color:#22d3ee">1</div>
+                    <div class="line-badge" data-line="2" style="color:#4ade80">2</div>
+                    <div class="line-badge" data-line="3" style="color:#fb923c">3</div>
+                    <div class="line-badge" data-line="4" style="color:#f472b6">4</div>
+                </div>
+            </div>
+
+            <!-- Manual Stop Buttons (Optional - reels also auto-stop smoothly) -->
+            <div class="grid grid-cols-3 gap-2 px-7 sm:px-8 shrink-0">
+                <button id="stopBtn0" type="button" disabled class="stop-btn h-[30px] rounded-lg px-1 flex items-center justify-center text-[10px] font-bold tracking-widest text-slate-400 whitespace-nowrap">
+                    STOP
+                </button>
+                <button id="stopBtn1" type="button" disabled class="stop-btn h-[30px] rounded-lg px-1 flex items-center justify-center text-[10px] font-bold tracking-widest text-slate-400 whitespace-nowrap">
+                    STOP
+                </button>
+                <button id="stopBtn2" type="button" disabled class="stop-btn h-[30px] rounded-lg px-1 flex items-center justify-center text-[10px] font-bold tracking-widest text-slate-400 whitespace-nowrap">
+                    STOP
+                </button>
+            </div>
+        </section>
+
+        <!-- Slim Fixed-Height Status Bar (always stays 1 line) -->
+        <div id="status" class="shrink-0 h-7 sm:h-8 leading-7 sm:leading-8 text-center font-digital text-[10.5px] sm:text-xs font-bold tracking-wider text-cyan-200 bg-slate-950/75 border border-slate-800 rounded-lg px-2 whitespace-nowrap truncate">
+            PRESS SPIN OR SPACE TO PLAY
+        </div>
+
+        <!-- FEVER / CHANCE Meters (Fixed height across all modes so buttons never jump) -->
+        <section id="meterDock" class="h-[96px] shrink-0">
+
+            <!-- Normal Fever Accumulation Gauge (0 -> 250 PT) -->
+            <div id="feverGaugeCard" class="relative h-full rounded-xl bg-slate-950/85 border border-cyan-500/35 px-3 py-2 transition-all">
+                <div class="h-full flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 h-5 whitespace-nowrap">
+                        <div class="flex items-center gap-1.5 min-w-0 shrink-0">
+                            <span id="gaugeLabel" class="font-digital text-[10px] font-extrabold tracking-widest text-cyan-300 shrink-0">
+                                FEVER GAUGE
+                            </span>
+                            <span id="betBonusBadge" class="hidden shrink-0 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/60 text-[8px] font-digital font-bold text-amber-300 leading-none">
+                                PT ×1.5
+                            </span>
+                        </div>
+                        <div class="relative flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                            <span id="ptPopup" class="float-popup text-xs text-amber-300 right-full mr-2 -top-2"></span>
+                            <span id="feverPtText" class="font-digital text-[11px] font-extrabold text-slate-100 tabular-nums">
+                                0 / 250 PT
+                            </span>
+                        </div>
+                    </div>
+                    <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden border border-slate-700">
+                        <div id="feverProgressBar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 via-sky-400 to-amber-300 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div class="h-3.5 text-[8px] sm:text-[9px] text-slate-400 text-center tracking-wide leading-none whitespace-nowrap truncate">
+                        MISS +3 PT · HIT +6–40 PT · 250 PT = FEVER
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option C: Automatic CHANCE ZONE Bar (3 High-Risk Spins) -->
+            <div id="chanceStatusBar" class="hidden h-full rounded-xl bg-purple-950/75 border border-purple-400/80 px-3 py-2">
+                <div class="h-full flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 h-5 whitespace-nowrap">
+                        <span class="font-digital text-[10px] sm:text-[11px] font-black tracking-widest text-purple-200 shrink-0">
+                            ⚡ CHANCE ZONE
+                        </span>
+                        <span id="chanceLeftText" class="font-digital text-[11px] font-extrabold text-cyan-300 tabular-nums shrink-0">
+                            3 LEFT
+                        </span>
+                    </div>
+                    <div class="h-5 flex items-center justify-center">
+                        <div id="chancePips" class="flex items-center gap-2"></div>
+                    </div>
+                    <div id="chanceRuleHint" class="h-3.5 text-[8px] sm:text-[9px] font-semibold tracking-wide text-purple-200/90 text-center leading-none whitespace-nowrap truncate">
+                        BET ×3 · PT ×2 · BAR / 7 = FEVER
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option A: Active FEVER TIME Status + 10-Block LED Energy Meter / FINAL SPIN -->
+            <div id="feverStatusBar" class="hidden relative h-full rounded-xl bg-red-950/75 border border-amber-400/85 px-3 py-2">
+                <div class="h-full flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-1.5 h-5 whitespace-nowrap">
+                        <div class="flex items-center gap-1.5 min-w-0 shrink-0">
+                            <span class="font-digital text-[9.5px] sm:text-[11px] font-black tracking-wide sm:tracking-wider text-amber-300 whitespace-nowrap">
+                                🔥 FEVER TIME
+                            </span>
+                            <span id="fever777Preview" class="px-1 sm:px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-300/60 font-digital text-[8px] sm:text-[9px] font-bold text-amber-200 leading-none tabular-nums whitespace-nowrap">
+                                777: 500
+                            </span>
+                        </div>
+                        <div class="text-right font-digital text-[9px] sm:text-[10px] font-bold text-emerald-300 tabular-nums whitespace-nowrap shrink-0">
+                            TOTAL: <span id="feverTotalWin">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Standard 10-Block LED Energy Meter -->
+                    <div id="feverNormalMeterWrap" class="h-[50px]">
+                        <div class="h-full flex flex-col justify-between">
+                            <div class="flex items-center justify-between h-4 whitespace-nowrap">
+                                <span class="text-[9px] font-digital tracking-wider text-amber-200/80">
+                                    FEVER ENERGY
+                                </span>
+                                <div class="relative flex items-center gap-1 shrink-0">
+                                    <span id="energyDropPopup" class="float-popup text-xs text-rose-300 right-full mr-2 -top-2"></span>
+                                    <span id="feverEnergyText" class="font-digital text-[11px] font-black text-amber-300 tabular-nums">
+                                        100%
+                                    </span>
+                                </div>
+                            </div>
+                            <div id="feverEnergyBlocks" class="grid grid-cols-10 gap-1">
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                                <div class="energy-block"></div>
+                            </div>
+                            <div id="feverRuleHint" class="h-3.5 text-[8px] sm:text-[9px] text-amber-100/75 text-center tracking-wide leading-none whitespace-nowrap truncate">
+                                MISS -50% · LOW -15% · MID -10% · BET ×3
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- No-Risk 1-Spin Finale After 777 -->
+                    <div id="finalSpinMeterWrap" class="hidden h-[50px]">
+                        <div class="h-full flex items-center justify-center">
+                            <div class="final-spin-strip w-full rounded-lg py-2 px-2 text-center font-digital text-[10.5px] sm:text-xs font-black tracking-wider shadow whitespace-nowrap truncate">
+                                ★ FINAL SPIN (LAST 1 · FREE) ★
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Primary Controls Dock (Fixed height so buttons never shift) -->
+        <section id="normalControls" class="grid grid-cols-12 gap-2 h-[56px] shrink-0">
+            <button id="betOneBtn" type="button"
+                class="btn-arcade btn-bet col-span-3 h-full rounded-xl py-1 px-1 flex flex-col items-center justify-center leading-tight text-[11px] sm:text-xs font-extrabold text-slate-100 whitespace-nowrap overflow-hidden">
+                <span>BET</span>
+                <span class="text-[9px] text-cyan-300">1-3</span>
+            </button>
+            <button id="maxBetBtn" type="button"
+                class="btn-arcade btn-max col-span-3 h-full rounded-xl py-1 px-1 flex flex-col items-center justify-center leading-tight text-[11px] sm:text-xs font-black text-slate-950 whitespace-nowrap overflow-hidden">
+                <span>MAX</span>
+                <span class="text-[9px] text-amber-950">3 BET</span>
+            </button>
+            <button id="spinBtn" type="button"
+                class="btn-arcade btn-spin col-span-6 h-full rounded-xl py-1 px-2 flex flex-col items-center justify-center leading-tight text-sm sm:text-base font-black text-white whitespace-nowrap overflow-hidden">
+                SPIN
+            </button>
+        </section>
+
+        <!-- Out-of-Medals Refill Bar (Matches normalControls exact height) -->
+        <section id="refillBar" class="hidden h-[56px] shrink-0">
+            <button id="refillBtn" type="button"
+                class="btn-arcade w-full h-full flex items-center justify-center px-4 rounded-xl font-black text-sm tracking-wider whitespace-nowrap bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 border-2 border-yellow-100 shadow-[0_4px_0_#92400e,0_8px_20px_rgba(250,204,21,0.4)]">
+                INSERT 100 MEDALS
+            </button>
+        </section>
+    </main>
+
+    <script>
+        'use strict';
+
+        // ============================================================
+        // 1. CONFIG, SYMBOLS, PAYLINES & LOTTERY TABLES
+        // ============================================================
+        const INITIAL_CREDIT = 100;       // Starting and refill medal count
+        const FEVER_MAX_POINTS = 250;     // Gauge threshold to trigger FEVER TIME (~38-42 spins at 3 BET)
+        const HIGH_RISK_BET_MULT = 3;     // BET multiplier during CHANCE ZONE and FEVER TIME
+        const CHANCE_SPINS_TOTAL = 3;     // Number of spins granted by sudden CHANCE ZONE
+        const CHANCE_TRIGGER_RATE = 0.035; // 3.5% chance per eligible normal spin
+
+        // Reel symbol definitions (emoji display + base Fever gauge points)
+        const SYMBOLS = {
+            SEVEN:      { emoji: '7️⃣', pt: 40 },
+            BAR:        { emoji: 'BAR', pt: 22 },
+            DIAMOND:    { emoji: '💎', pt: 16 },
+            BELL:       { emoji: '🔔', pt: 10 },
+            WATERMELON: { emoji: '🍉', pt: 8  },
+            CHERRY:     { emoji: '🍒', pt: 7  },
+            REPLAY:     { emoji: '🔄', pt: 6  }
+        };
+
+        const SYMBOL_KEYS = Object.keys(SYMBOLS);
+        const NON_CHERRY_KEYS = SYMBOL_KEYS.filter(key => key !== 'CHERRY');
+
+        // 5 active paylines matching left/right numbered badges (1-5) and SVG viewBox (300x300)
+        // coords format: [col, row] for each of the 3 reels
+        const PAYLINES = [
+            { id: 1, color: '#22d3ee', coords: [[0, 0], [1, 0], [2, 0]], svg: [8, 50, 292, 50]   }, // Top horizontal
+            { id: 2, color: '#4ade80', coords: [[0, 1], [1, 1], [2, 1]], svg: [8, 150, 292, 150] }, // Middle horizontal
+            { id: 3, color: '#fb923c', coords: [[0, 2], [1, 2], [2, 2]], svg: [8, 250, 292, 250] }, // Bottom horizontal
+            { id: 4, color: '#f472b6', coords: [[0, 0], [1, 1], [2, 2]], svg: [10, 10, 290, 290] }, // Diagonal TL -> BR
+            { id: 5, color: '#facc15', coords: [[0, 2], [1, 1], [2, 0]], svg: [10, 290, 290, 10] }  // Diagonal BL -> TR
+        ];
+
+        // Normal mode weighted lottery table (total = 1000, 80% miss, ~57.6% base return)
+        const NORMAL_LOTTERY_TABLE = [
+            { type: 'SEVEN',           weight: 1   },
+            { type: 'BAR',             weight: 4   },
+            { type: 'DIAMOND',         weight: 10  },
+            { type: 'BELL',            weight: 28  },
+            { type: 'WATERMELON',      weight: 42  },
+            { type: 'CHERRY_LINE3',    weight: 4   },
+            { type: 'CHERRY_MIX',      weight: 22  },
+            { type: 'CHERRY_SCATTER3', weight: 32  },
+            { type: 'CHERRY_SCATTER4', weight: 4   },
+            { type: 'REPLAY',          weight: 53  },
+            { type: 'LOSE',            weight: 800 }
+        ];
+
+        // CHANCE ZONE weighted lottery table (total = 1000, BET x3, elevated BAR/7 for FEVER breakthrough)
+        const CHANCE_LOTTERY_TABLE = [
+            { type: 'SEVEN',           weight: 5   },
+            { type: 'BAR',             weight: 35  },
+            { type: 'DIAMOND',         weight: 35  },
+            { type: 'BELL',            weight: 90  },
+            { type: 'WATERMELON',      weight: 100 },
+            { type: 'CHERRY_LINE3',    weight: 15  },
+            { type: 'CHERRY_MIX',      weight: 60  },
+            { type: 'CHERRY_SCATTER3', weight: 70  },
+            { type: 'CHERRY_SCATTER4', weight: 15  },
+            { type: 'REPLAY',          weight: 75  },
+            { type: 'LOSE',            weight: 500 }
+        ];
+
+        // FEVER TIME weighted lottery table (total = 1000, BET x3, ~24% miss, 777 triggers Super Jackpot)
+        const FEVER_LOTTERY_TABLE = [
+            { type: 'SEVEN',           weight: 12  },
+            { type: 'BAR',             weight: 35  },
+            { type: 'DIAMOND',         weight: 65  },
+            { type: 'BELL',            weight: 155 },
+            { type: 'WATERMELON',      weight: 160 },
+            { type: 'CHERRY_LINE3',    weight: 25  },
+            { type: 'CHERRY_MIX',      weight: 90  },
+            { type: 'CHERRY_SCATTER3', weight: 78  },
+            { type: 'CHERRY_SCATTER4', weight: 20  },
+            { type: 'REPLAY',          weight: 120 },
+            { type: 'LOSE',            weight: 240 }
+        ];
+
+        // ============================================================
+        // 2. WEB AUDIO SYNTHESIZER (SFX + Arcade Mode BGM Sequencer)
+        // ============================================================
+        class ArcadeSound {
+            constructor() {
+                this.ctx = null;
+                this.limiterPre = null;
+                this.limiter = null;
+                this.limiterHeadroom = 10.0; // Prevents WaveShaper input hard-clipping up to ±10x
+                this.noiseBuffer = null;
+                this.sfxGain = null;
+                this.bgmGain = null;
+                this.enabled = true;      // SFX toggle
+                this.bgmEnabled = true;   // BGM toggle
+                this.maxVolume = 10.0;    // Allow boosting up to 1000%
+                this.sfxBaseBoost = 1.65; // Preamp gain so SFX sounds full & loud
+                this.bgmBaseBoost = 2.8;  // Preamp gain so BGM sits clearly in the mix
+                this.sfxVolume = 0.8;     // 0.0 .. 10.0 (default 80%)
+                this.bgmVolume = 0.8;     // 0.0 .. 10.0 (default 80%)
+                this.prevSfxVolume = 0.8;
+                this.prevBgmVolume = 0.8;
+                this.bgmTrack = 'NEON';   // Selectable normal-mode BGM: 'NEON' | 'RETRO' | 'LOUNGE'
+                this.spinLoopTimer = null;
+                this.spinTickCount = 0;
+                this.reachPulseTimer = null;
+                this.reachStep = 0;
+                this.bgmTimer = null;
+                this.bgmStep = 0;
+                this.bgmMode = 'NONE';    // 'NONE' | 'NEON' | 'RETRO' | 'LOUNGE' | 'CHANCE' | 'FEVER' | 'FINAL'
+                this.loadAudioSettings();
+            }
+
+            // Loads saved mute, volume, and BGM track settings safely
+            loadAudioSettings() {
+                try {
+                    const raw = localStorage.getItem('neon_fever_slot_audio_v1');
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (typeof parsed.enabled === 'boolean') this.enabled = parsed.enabled;
+                    if (typeof parsed.bgmEnabled === 'boolean') this.bgmEnabled = parsed.bgmEnabled;
+                    if (typeof parsed.sfxVolume === 'number' && Number.isFinite(parsed.sfxVolume)) {
+                        this.sfxVolume = Math.max(0, Math.min(this.maxVolume, parsed.sfxVolume));
+                        if (this.sfxVolume > 0) this.prevSfxVolume = this.sfxVolume;
+                    }
+                    if (typeof parsed.bgmVolume === 'number' && Number.isFinite(parsed.bgmVolume)) {
+                        this.bgmVolume = Math.max(0, Math.min(this.maxVolume, parsed.bgmVolume));
+                        if (this.bgmVolume > 0) this.prevBgmVolume = this.bgmVolume;
+                    }
+                    if (['NEON', 'RETRO', 'LOUNGE'].includes(parsed.bgmTrack)) {
+                        this.bgmTrack = parsed.bgmTrack;
+                    }
+                } catch (e) {}
+            }
+
+            saveAudioSettings() {
+                try {
+                    localStorage.setItem('neon_fever_slot_audio_v1', JSON.stringify({
+                        enabled: this.enabled,
+                        bgmEnabled: this.bgmEnabled,
+                        sfxVolume: this.sfxVolume,
+                        bgmVolume: this.bgmVolume,
+                        bgmTrack: this.bgmTrack
+                    }));
+                } catch (e) {}
+            }
+
+            // Builds a high-headroom soft-limiter curve: linear below 0.6, smooth tanh ceiling near 0.99
+            // Expects input pre-scaled by 1/limiterHeadroom so peaks above 1.0 never hard-clip before shaping
+            createSoftLimiterCurve(samples = 8192) {
+                const curve = new Float32Array(samples);
+                const knee = 0.6;
+                const room = 0.39; // Asymptotically approaches ±0.99
+                for (let i = 0; i < samples; i++) {
+                    const x = (i * 2) / (samples - 1) - 1; // -1 .. +1
+                    const u = x * this.limiterHeadroom;    // -10 .. +10 unscaled signal
+                    const absU = Math.abs(u);
+                    if (absU <= knee) {
+                        curve[i] = u;
+                    } else {
+                        const sign = u < 0 ? -1 : 1;
+                        curve[i] = sign * (knee + room * Math.tanh((absU - knee) / room));
+                    }
+                }
+                return curve;
+            }
+
+            // Lazily creates/resumes AudioContext and connects SFX/BGM buses into the soft limiter
+            ensureRawContext() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return null;
+                        this.ctx = new AudioCtx();
+
+                        this.limiterPre = this.ctx.createGain();
+                        this.limiterPre.gain.value = 1 / this.limiterHeadroom;
+
+                        this.limiter = this.ctx.createWaveShaper();
+                        this.limiter.curve = this.createSoftLimiterCurve(8192);
+                        this.limiter.oversample = '2x';
+
+                        this.sfxGain = this.ctx.createGain();
+                        this.bgmGain = this.ctx.createGain();
+
+                        this.sfxGain.connect(this.limiterPre);
+                        this.bgmGain.connect(this.limiterPre);
+                        this.limiterPre.connect(this.limiter);
+                        this.limiter.connect(this.ctx.destination);
+
+                        this.noiseBuffer = this.createNoiseBuffer(this.ctx);
+                        this.applyGainLevels();
+                    }
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                    return this.ctx;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // Returns active AudioContext only when SFX are unmuted
+            ensureContext() {
+                const ctx = this.ensureRawContext();
+                return this.enabled ? ctx : null;
+            }
+
+            // Reusable 0.6s white-noise buffer for mechanical lever clacks and drum percussion
+            createNoiseBuffer(ctx) {
+                const length = Math.floor(ctx.sampleRate * 0.6);
+                const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < length; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                return buffer;
+            }
+
+            applyGainLevels() {
+                if (!this.ctx || !this.sfxGain || !this.bgmGain) return;
+                const now = this.ctx.currentTime;
+                const targetSfx = this.enabled ? this.sfxVolume * this.sfxBaseBoost : 0;
+                const targetBgm = this.bgmEnabled ? this.bgmVolume * this.bgmBaseBoost : 0;
+                this.sfxGain.gain.cancelScheduledValues(now);
+                this.bgmGain.gain.cancelScheduledValues(now);
+                this.sfxGain.gain.setTargetAtTime(targetSfx, now, 0.012);
+                this.bgmGain.gain.setTargetAtTime(targetBgm, now, 0.015);
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (this.enabled && this.sfxVolume <= 0) {
+                    this.sfxVolume = this.prevSfxVolume > 0 ? this.prevSfxVolume : 0.8;
+                }
+                this.applyGainLevels();
+                this.saveAudioSettings();
+                return this.enabled;
+            }
+
+            toggleBgm() {
+                this.bgmEnabled = !this.bgmEnabled;
+                if (this.bgmEnabled && this.bgmVolume <= 0) {
+                    this.bgmVolume = this.prevBgmVolume > 0 ? this.prevBgmVolume : 0.8;
+                }
+                this.applyGainLevels();
+                if (!this.bgmEnabled) {
+                    this.stopBgmLoop();
+                } else if (this.bgmMode !== 'NONE') {
+                    this.startBgmLoop();
+                }
+                this.saveAudioSettings();
+                return this.bgmEnabled;
+            }
+
+            setSfxVolume(vol) {
+                const clamped = Math.max(0, Math.min(this.maxVolume, vol));
+                this.sfxVolume = clamped;
+                if (clamped > 0) {
+                    this.prevSfxVolume = clamped;
+                    this.enabled = true;
+                } else {
+                    this.enabled = false;
+                }
+                this.applyGainLevels();
+                this.saveAudioSettings();
+            }
+
+            setBgmVolume(vol) {
+                const clamped = Math.max(0, Math.min(this.maxVolume, vol));
+                this.bgmVolume = clamped;
+                if (clamped > 0) {
+                    this.prevBgmVolume = clamped;
+                    this.bgmEnabled = true;
+                } else {
+                    this.bgmEnabled = false;
+                    this.stopBgmLoop();
+                }
+                this.applyGainLevels();
+                this.saveAudioSettings();
+            }
+
+            setBgmTrack(trackId) {
+                if (!['NEON', 'RETRO', 'LOUNGE'].includes(trackId)) return;
+                this.bgmTrack = trackId;
+                this.saveAudioSettings();
+            }
+
+            setBgmMode(mode) {
+                const nextMode = mode || 'NONE';
+                if (nextMode === 'NONE') {
+                    this.bgmMode = 'NONE';
+                    this.stopBgmLoop();
+                    return;
+                }
+                const modeChanged = this.bgmMode !== nextMode;
+                this.bgmMode = nextMode;
+                if (modeChanged) {
+                    this.bgmStep = 0;
+                    this.stopBgmLoop();
+                }
+                if (this.bgmEnabled && this.bgmVolume > 0 && !this.bgmTimer) {
+                    this.startBgmLoop();
+                }
+            }
+
+            startBgmLoop() {
+                this.stopBgmLoop();
+                if (!this.bgmEnabled || this.bgmVolume <= 0 || this.bgmMode === 'NONE') return;
+                const tempos = {
+                    NEON: 126,
+                    RETRO: 112,
+                    LOUNGE: 152,
+                    CHANCE: 102,
+                    FEVER: 96,
+                    FINAL: 92
+                };
+                const stepMs = tempos[this.bgmMode] || 126;
+                this.playBgmStep();
+                this.bgmTimer = setInterval(() => this.playBgmStep(), stepMs);
+            }
+
+            stopBgmLoop() {
+                if (this.bgmTimer) {
+                    clearInterval(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            }
+
+            playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12, delay = 0, slideTo = null, bus = 'sfx') {
+                const ctx = bus === 'bgm' ? this.ctx : this.ensureContext();
+                if (!ctx || !freq || freq <= 0) return;
+                const dest = bus === 'bgm' ? this.bgmGain : this.sfxGain;
+                if (!dest) return;
+                if (bus === 'bgm' && (!this.bgmEnabled || this.bgmVolume <= 0)) return;
+
+                try {
+                    const start = ctx.currentTime + delay;
+                    const osc = ctx.createOscillator();
+                    const env = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, start);
+                    if (slideTo && slideTo > 0) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+                    }
+                    env.gain.setValueAtTime(0.0001, start);
+                    env.gain.linearRampToValueAtTime(gainVal, start + 0.008);
+                    env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+                    osc.connect(env);
+                    env.connect(dest);
+                    osc.start(start);
+                    osc.stop(start + duration + 0.015);
+                } catch (e) {}
+            }
+
+            playNoise(duration = 0.08, filterFreq = 1200, filterType = 'bandpass', gainVal = 0.12, delay = 0, bus = 'sfx') {
+                const ctx = bus === 'bgm' ? this.ctx : this.ensureContext();
+                if (!ctx || !this.noiseBuffer) return;
+                const dest = bus === 'bgm' ? this.bgmGain : this.sfxGain;
+                if (!dest) return;
+                if (bus === 'bgm' && (!this.bgmEnabled || this.bgmVolume <= 0)) return;
+
+                try {
+                    const start = ctx.currentTime + delay;
+                    const src = ctx.createBufferSource();
+                    src.buffer = this.noiseBuffer;
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = filterType;
+                    filter.frequency.setValueAtTime(filterFreq, start);
+                    filter.Q.value = filterType === 'bandpass' ? 1.8 : 0.7;
+
+                    const env = ctx.createGain();
+                    env.gain.setValueAtTime(gainVal, start);
+                    env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+                    src.connect(filter);
+                    filter.connect(env);
+                    env.connect(dest);
+                    src.start(start);
+                    src.stop(start + duration + 0.02);
+                } catch (e) {}
+            }
+
+            // 32-step procedural arcade BGM sequencer for normal tracks + special modes
+            playBgmStep() {
+                if (!this.bgmEnabled || this.bgmVolume <= 0 || this.bgmMode === 'NONE') {
+                    this.stopBgmLoop();
+                    return;
+                }
+                if (!this.ctx || this.ctx.state !== 'running') return;
+
+                const s = this.bgmStep % 32;
+                this.bgmStep++;
+
+                const patterns = {
+                    NEON: {
+                        bass: [130.8, 0, 130.8, 196.0, 146.8, 0, 146.8, 220.0, 164.8, 0, 164.8, 246.9, 130.8, 0, 196.0, 164.8,
+                               110.0, 0, 110.0, 164.8, 130.8, 0, 130.8, 196.0, 146.8, 0, 174.6, 0, 196.0, 196.0, 146.8, 130.8],
+                        lead: [523.3, 0, 659.3, 0, 587.3, 659.3, 784.0, 0, 659.3, 0, 523.3, 0, 587.3, 0, 392.0, 0,
+                               440.0, 0, 523.3, 0, 659.3, 0, 523.3, 440.0, 587.3, 0, 698.5, 0, 784.0, 659.3, 587.3, 0],
+                        bassWave: 'triangle',
+                        leadWave: 'sine',
+                        bassGain: 0.085,
+                        leadGain: 0.06,
+                        kickEvery: 4,
+                        hatOff: true
+                    },
+                    RETRO: {
+                        bass: [146.8, 146.8, 0, 146.8, 174.6, 174.6, 0, 174.6, 196.0, 196.0, 0, 196.0, 164.8, 146.8, 130.8, 0,
+                               146.8, 146.8, 0, 196.0, 220.0, 0, 196.0, 0, 174.6, 174.6, 164.8, 0, 146.8, 0, 130.8, 146.8],
+                        lead: [587.3, 698.5, 880.0, 0, 784.0, 698.5, 587.3, 0, 659.3, 784.0, 1046.5, 0, 880.0, 0, 784.0, 0,
+                               587.3, 880.0, 1174.7, 0, 1046.5, 880.0, 698.5, 0, 659.3, 698.5, 784.0, 880.0, 587.3, 0, 523.3, 0],
+                        bassWave: 'square',
+                        leadWave: 'square',
+                        bassGain: 0.036,
+                        leadGain: 0.028,
+                        kickEvery: 4,
+                        hatOff: true
+                    },
+                    LOUNGE: {
+                        bass: [110.0, 0, 0, 130.8, 146.8, 0, 0, 164.8, 174.6, 0, 0, 164.8, 146.8, 0, 130.8, 0,
+                               110.0, 0, 0, 164.8, 196.0, 0, 0, 174.6, 146.8, 0, 130.8, 0, 123.5, 0, 110.0, 0],
+                        lead: [329.6, 0, 392.0, 0, 493.9, 0, 0, 0, 440.0, 0, 392.0, 0, 329.6, 0, 0, 0,
+                               349.2, 0, 440.0, 0, 523.3, 0, 493.9, 0, 440.0, 0, 392.0, 0, 329.6, 0, 293.7, 0],
+                        bassWave: 'sine',
+                        leadWave: 'triangle',
+                        bassGain: 0.095,
+                        leadGain: 0.055,
+                        kickEvery: 8,
+                        hatOff: true
+                    },
+                    CHANCE: {
+                        bass: [138.6, 0, 138.6, 207.7, 138.6, 0, 138.6, 207.7, 146.8, 0, 146.8, 220.0, 155.6, 0, 164.8, 0,
+                               138.6, 0, 164.8, 207.7, 185.0, 0, 207.7, 0, 220.0, 0, 246.9, 0, 277.2, 246.9, 220.0, 185.0],
+                        lead: [554.4, 659.3, 830.6, 0, 554.4, 659.3, 880.0, 0, 587.3, 740.0, 932.3, 0, 622.3, 784.0, 987.8, 0,
+                               554.4, 830.6, 1108.7, 830.6, 659.3, 987.8, 1318.5, 987.8, 740.0, 1108.7, 880.0, 0, 987.8, 830.6, 740.0, 659.3],
+                        bassWave: 'sawtooth',
+                        leadWave: 'square',
+                        bassGain: 0.045,
+                        leadGain: 0.03,
+                        kickEvery: 4,
+                        hatOff: false
+                    },
+                    FEVER: {
+                        bass: [174.6, 0, 261.6, 174.6, 196.0, 0, 293.7, 196.0, 220.0, 0, 329.6, 220.0, 196.0, 0, 261.6, 293.7,
+                               174.6, 0, 261.6, 174.6, 196.0, 0, 293.7, 196.0, 261.6, 261.6, 329.6, 261.6, 293.7, 246.9, 220.0, 196.0],
+                        lead: [698.5, 880.0, 1046.5, 880.0, 784.0, 987.8, 1174.7, 987.8, 880.0, 1046.5, 1318.5, 1046.5, 784.0, 1046.5, 1174.7, 0,
+                               698.5, 880.0, 1396.9, 1046.5, 784.0, 987.8, 1568.0, 1174.7, 1046.5, 1318.5, 1568.0, 1318.5, 1174.7, 1046.5, 987.8, 880.0],
+                        bassWave: 'sawtooth',
+                        leadWave: 'triangle',
+                        bassGain: 0.048,
+                        leadGain: 0.068,
+                        kickEvery: 2,
+                        hatOff: true
+                    },
+                    FINAL: {
+                        bass: [196.0, 293.7, 196.0, 293.7, 220.0, 329.6, 220.0, 329.6, 246.9, 392.0, 246.9, 392.0, 261.6, 392.0, 293.7, 440.0,
+                               196.0, 293.7, 196.0, 293.7, 220.0, 329.6, 246.9, 392.0, 261.6, 329.6, 392.0, 523.3, 293.7, 392.0, 493.9, 587.3],
+                        lead: [784.0, 987.8, 1174.7, 1568.0, 880.0, 1108.7, 1318.5, 1760.0, 987.8, 1174.7, 1480.0, 1975.5, 1046.5, 1318.5, 1568.0, 2093.0,
+                               1568.0, 1318.5, 1174.7, 987.8, 1760.0, 1480.0, 1318.5, 1108.7, 1975.5, 1568.0, 1318.5, 1046.5, 2093.0, 1975.5, 1760.0, 1568.0],
+                        bassWave: 'triangle',
+                        leadWave: 'sine',
+                        bassGain: 0.082,
+                        leadGain: 0.068,
+                        kickEvery: 2,
+                        hatOff: false
+                    }
+                };
+
+                const p = patterns[this.bgmMode] || patterns.NEON;
+                const b = p.bass[s];
+                const l = p.lead[s];
+                if (b > 0) this.playTone(b, p.bassWave, 0.11, p.bassGain, 0, null, 'bgm');
+                if (l > 0) this.playTone(l, p.leadWave, 0.11, p.leadGain, 0, null, 'bgm');
+                if (s % p.kickEvery === 0) {
+                    this.playTone(135, 'sine', 0.085, 0.09, 0, 42, 'bgm');
+                }
+                if (p.hatOff ? (s % 2 === 1) : true) {
+                    this.playNoise(0.028, 7200, 'highpass', 0.028, 0, 'bgm');
+                }
+            }
+
+            playBet(isMax = false) {
+                if (isMax) {
+                    this.playTone(620, 'square', 0.055, 0.07, 0, 880);
+                    this.playTone(930, 'triangle', 0.08, 0.09, 0.045, 1240);
+                } else {
+                    this.playTone(540, 'square', 0.045, 0.065, 0, 740);
+                }
+            }
+
+            // Mechanical arcade lever pull: crisp "gacha" ratchet + heavy "kon" stopper thud
+            playLever() {
+                this.playNoise(0.045, 2200, 'bandpass', 0.22, 0);
+                this.playTone(340, 'square', 0.032, 0.085, 0.01, 180);
+                this.playNoise(0.03, 3400, 'highpass', 0.14, 0.042);
+
+                // Heavy latch impact ~85ms later ("kon")
+                this.playTone(170, 'triangle', 0.11, 0.24, 0.085, 58);
+                this.playNoise(0.065, 520, 'lowpass', 0.2, 0.085);
+                this.playTone(640, 'sine', 0.075, 0.08, 0.088, 390);
+            }
+
+            startSpinLoop() {
+                this.stopSpinLoop();
+                this.spinTickCount = 0;
+                const tick = () => {
+                    this.spinTickCount++;
+                    const alt = this.spinTickCount % 2 === 0;
+                    this.playTone(alt ? 210 : 185, 'square', 0.026, 0.045, 0, alt ? 145 : 125);
+                    this.playNoise(0.018, alt ? 2600 : 1900, 'bandpass', 0.035, 0);
+                };
+                tick();
+                this.spinLoopTimer = setInterval(tick, 92);
+            }
+
+            stopSpinLoop() {
+                if (this.spinLoopTimer) {
+                    clearInterval(this.spinLoopTimer);
+                    this.spinLoopTimer = null;
+                }
+            }
+
+            playReelStop(col, hasHot = false) {
+                const base = [165, 200, 240][col] || 180;
+                this.playTone(base, 'square', 0.065, 0.12, 0, base * 0.48);
+                this.playNoise(0.035, 900 + col * 240, 'bandpass', 0.1, 0);
+                if (hasHot) {
+                    this.playTone(1175 + col * 180, 'triangle', 0.16, 0.1, 0.025, 1568 + col * 180);
+                }
+            }
+
+            startReachLoop() {
+                this.stopReachLoop();
+                this.reachStep = 0;
+                const pulse = () => {
+                    const freq = 520 + (this.reachStep % 8) * 68;
+                    this.reachStep++;
+                    this.playTone(freq, 'sawtooth', 0.08, 0.075, 0, freq * 1.12);
+                    this.playTone(freq * 1.5, 'sine', 0.06, 0.05, 0.035);
+                };
+                pulse();
+                this.reachPulseTimer = setInterval(pulse, 145);
+            }
+
+            stopReachLoop() {
+                if (this.reachPulseTimer) {
+                    clearInterval(this.reachPulseTimer);
+                    this.reachPulseTimer = null;
+                }
+            }
+
+            playWin(tier = 'low') {
+                if (tier === 'seven') {
+                    const fanfare = [523.3, 659.3, 784.0, 1046.5, 784.0, 1046.5, 1318.5, 1568.0];
+                    fanfare.forEach((f, i) => {
+                        this.playTone(f, 'square', 0.16, 0.095, i * 0.075);
+                        this.playTone(f / 2, 'triangle', 0.2, 0.09, i * 0.075);
+                    });
+                } else if (tier === 'high') {
+                    [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => {
+                        this.playTone(f, 'triangle', 0.14, 0.12, i * 0.06);
+                    });
+                } else if (tier === 'mid') {
+                    [493.9, 659.3, 784.0, 987.8].forEach((f, i) => {
+                        this.playTone(f, 'triangle', 0.12, 0.11, i * 0.055);
+                    });
+                } else if (tier === 'replay') {
+                    this.playTone(587.3, 'triangle', 0.09, 0.1, 0, 880);
+                    this.playTone(880, 'sine', 0.14, 0.1, 0.065, 1174.7);
+                } else {
+                    [440, 554.4, 659.3].forEach((f, i) => {
+                        this.playTone(f, 'triangle', 0.1, 0.1, i * 0.05);
+                    });
+                }
+            }
+
+            playMiss() {
+                this.playTone(175, 'triangle', 0.08, 0.075, 0, 128);
+            }
+
+            playCoinTick(step = 0) {
+                const jitter = ((step % 5) - 2) * 32;
+                this.playTone(1580 + jitter, 'sine', 0.065, 0.085, 0, 2120 + jitter);
+                this.playTone(2380 + jitter, 'triangle', 0.04, 0.045, 0.012);
+            }
+
+            playMedalInsert() {
+                for (let i = 0; i < 6; i++) {
+                    const delay = i * 0.055;
+                    const base = 1320 + i * 115;
+                    this.playTone(base, 'sine', 0.08, 0.095, delay, base * 1.28);
+                    this.playTone(base * 1.5, 'triangle', 0.05, 0.04, delay + 0.012);
+                }
+            }
+
+            playPointGain(nearFull = false) {
+                if (nearFull) {
+                    this.playTone(740, 'triangle', 0.075, 0.09, 0.03, 988);
+                    this.playTone(1174.7, 'sine', 0.12, 0.095, 0.09, 1480);
+                } else {
+                    this.playTone(620, 'sine', 0.07, 0.07, 0.04, 784);
+                }
+            }
+
+            playChanceTrigger() {
+                [392, 493.9, 587.3, 784, 987.8].forEach((f, i) => {
+                    this.playTone(f, 'sawtooth', 0.14, 0.07, i * 0.065, f * 1.04);
+                });
+            }
+
+            playFeverTrigger() {
+                [523.3, 659.3, 784, 1046.5, 1318.5, 1568].forEach((f, i) => {
+                    this.playTone(f, 'square', 0.18, 0.085, i * 0.07);
+                    this.playTone(f * 0.5, 'sawtooth', 0.18, 0.06, i * 0.07);
+                });
+            }
+
+            playFinalSpinTrigger() {
+                [587.3, 740, 880, 1174.7, 1480, 1760, 2093].forEach((f, i) => {
+                    this.playTone(f, 'triangle', 0.2, 0.11, i * 0.065);
+                    this.playTone(f * 1.25, 'sine', 0.14, 0.06, i * 0.065 + 0.02);
+                });
+            }
+
+            playFeverEnd(isBusted = false) {
+                if (isBusted) {
+                    [330, 293.7, 246.9, 185].forEach((f, i) => {
+                        this.playTone(f, 'sawtooth', 0.18, 0.09, i * 0.09, f * 0.85);
+                    });
+                } else {
+                    [784, 659.3, 523.3, 659.3, 784, 1046.5].forEach((f, i) => {
+                        this.playTone(f, 'triangle', 0.16, 0.1, i * 0.085);
+                    });
+                }
+            }
+        }
+
+        const sound = new ArcadeSound();
+
+        // ============================================================
+        // 3. GAME STATE & DOM REFERENCES
+        // ============================================================
+        const state = {
+            credit: INITIAL_CREDIT,
+            bet: 3,
+            winCount: 0,
+            totalSpins: 0,
+            freeSpins: 0,
+            feverPoints: 0,
+            isFever: false,
+            isFinalSpin: false,
+            feverEnergy: 0,
+            feverTotalWin: 0,
+            chanceSpins: 0,
+            isSpinning: false,
+            isTransitioning: false,
+            isReach: false,
+            reelStates: [false, false, false],
+            reelAnims: [null, null, null],
+            spinToken: 0,
+            currentGrid: [
+                ['BELL', 'SEVEN', 'WATERMELON'],
+                ['DIAMOND', 'BAR', 'CHERRY'],
+                ['WATERMELON', 'REPLAY', 'BELL']
+            ],
+            targetGrid: [
+                ['BELL', 'SEVEN', 'WATERMELON'],
+                ['DIAMOND', 'BAR', 'CHERRY'],
+                ['WATERMELON', 'REPLAY', 'BELL']
+            ],
+            currentOutcome: 'LOSE',
+            currentEffectiveBet: 3,
+            currentActiveLines: [],
+            currentSpinWasFinal: false,
+            currentSpinWasFever: false,
+            currentSpinWasChance: false,
+            currentSpinWasFree: false,
+            winningLineIds: [],
+            winCells: new Set(),
+            scatterCells: new Set(),
+            cutinTimer: null
+        };
+
+        const el = {
+            cabinet: document.getElementById('cabinet'),
+            bgmBtn: document.getElementById('bgmBtn'),
+            soundBtn: document.getElementById('soundBtn'),
+            bgmVolSlider: document.getElementById('bgmVolSlider'),
+            bgmVolText: document.getElementById('bgmVolText'),
+            sfxVolSlider: document.getElementById('sfxVolSlider'),
+            sfxVolText: document.getElementById('sfxVolText'),
+            bgmTrackBtns: Array.from(document.querySelectorAll('.track-pill')),
+            bgmLiveBadge: document.getElementById('bgmLiveBadge'),
+            paySeven: document.getElementById('paySeven'),
+            credit: document.getElementById('credit'),
+            bet: document.getElementById('bet'),
+            win: document.getElementById('win'),
+            spins: document.getElementById('spins'),
+            freeSpinBadge: document.getElementById('freeSpinBadge'),
+            winPopup: document.getElementById('winPopup'),
+            reelFrame: document.getElementById('reelFrame'),
+            reelShell: document.getElementById('reelShell'),
+            reels: [
+                document.getElementById('reel0'),
+                document.getElementById('reel1'),
+                document.getElementById('reel2')
+            ],
+            paylineSvg: document.getElementById('paylineSvg'),
+            lineBadges: Array.from(document.querySelectorAll('.line-badge')),
+            cutinOverlay: document.getElementById('cutinOverlay'),
+            cutinSub: document.getElementById('cutinSub'),
+            cutinMain: document.getElementById('cutinMain'),
+            cutinDesc: document.getElementById('cutinDesc'),
+            stopBtns: [
+                document.getElementById('stopBtn0'),
+                document.getElementById('stopBtn1'),
+                document.getElementById('stopBtn2')
+            ],
+            status: document.getElementById('status'),
+            feverGaugeCard: document.getElementById('feverGaugeCard'),
+            gaugeLabel: document.getElementById('gaugeLabel'),
+            betBonusBadge: document.getElementById('betBonusBadge'),
+            ptPopup: document.getElementById('ptPopup'),
+            feverPtText: document.getElementById('feverPtText'),
+            feverProgressBar: document.getElementById('feverProgressBar'),
+            chanceStatusBar: document.getElementById('chanceStatusBar'),
+            chanceLeftText: document.getElementById('chanceLeftText'),
+            chancePips: document.getElementById('chancePips'),
+            feverStatusBar: document.getElementById('feverStatusBar'),
+            fever777Preview: document.getElementById('fever777Preview'),
+            feverTotalWin: document.getElementById('feverTotalWin'),
+            feverNormalMeterWrap: document.getElementById('feverNormalMeterWrap'),
+            energyDropPopup: document.getElementById('energyDropPopup'),
+            feverEnergyText: document.getElementById('feverEnergyText'),
+            feverEnergyBlocks: Array.from(document.querySelectorAll('#feverEnergyBlocks .energy-block')),
+            finalSpinMeterWrap: document.getElementById('finalSpinMeterWrap'),
+            normalControls: document.getElementById('normalControls'),
+            betOneBtn: document.getElementById('betOneBtn'),
+            maxBetBtn: document.getElementById('maxBetBtn'),
+            spinBtn: document.getElementById('spinBtn'),
+            refillBar: document.getElementById('refillBar'),
+            refillBtn: document.getElementById('refillBtn')
+        };
+
+        // ============================================================
+        // 4. LOTTERY, PAYLINE EVALUATION & GRID GENERATOR
+        // ============================================================
+        const LINE_PAYOUTS = {
+            SEVEN:        { mult: 100, rank: 6, pt: SYMBOLS.SEVEN.pt,      isReplay: false },
+            BAR:          { mult: 20,  rank: 5, pt: SYMBOLS.BAR.pt,        isReplay: false },
+            DIAMOND:      { mult: 10,  rank: 4, pt: SYMBOLS.DIAMOND.pt,    isReplay: false },
+            BELL:         { mult: 4,   rank: 3, pt: SYMBOLS.BELL.pt,       isReplay: false },
+            WATERMELON:   { mult: 2,   rank: 2, pt: SYMBOLS.WATERMELON.pt, isReplay: false },
+            CHERRY_LINE3: { mult: 4,   rank: 2, pt: SYMBOLS.CHERRY.pt,     isReplay: false },
+            CHERRY_MIX:   { mult: 2,   rank: 1, pt: SYMBOLS.CHERRY.pt,     isReplay: false },
+            REPLAY:       { mult: 0,   rank: 2, pt: SYMBOLS.REPLAY.pt,     isReplay: true  }
+        };
+
+        function randomFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // 1 BET: line 2 (mid) | 2 BET: lines 1-3 (horizontal) | 3 BET: all 5 lines
+        function getActivePaylines(bet) {
+            if (bet <= 1) return [PAYLINES[1]];
+            if (bet === 2) return PAYLINES.slice(0, 3);
+            return PAYLINES.slice(0, 5);
+        }
+
+        function drawLottery(table) {
+            const totalWeight = table.reduce((sum, entry) => sum + entry.weight, 0);
+            let roll = Math.random() * totalWeight;
+            for (const entry of table) {
+                roll -= entry.weight;
+                if (roll < 0) return entry.type;
+            }
+            return table[table.length - 1].type;
+        }
+
+        // FEVER 777 Super Jackpot: base 250 + accumulated FEVER points (500 at 250 PT)
+        function calcFeverSuperJackpot(points) {
+            return 250 + Math.max(0, Math.floor(points));
+        }
+
+        function createEmptyGrid() {
+            return [
+                [null, null, null],
+                [null, null, null],
+                [null, null, null]
+            ];
+        }
+
+        // Returns true if any reel column displays 3 identical symbols vertically
+        function hasVerticalTriple(grid) {
+            for (let col = 0; col < 3; col++) {
+                if (grid[col][0] !== null && grid[col][0] === grid[col][1] && grid[col][1] === grid[col][2]) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function checkLineMatch(s0, s1, s2) {
+            if (s0 === s1 && s1 === s2) {
+                const key = s0 === 'CHERRY' ? 'CHERRY_LINE3' : s0;
+                const info = LINE_PAYOUTS[key];
+                if (!info) return null;
+                return { type: key, symbol: s0, ...info };
+            }
+            const arr = [s0, s1, s2];
+            const cherries = arr.filter(s => s === 'CHERRY').length;
+            if (cherries === 1) {
+                const others = arr.filter(s => s !== 'CHERRY');
+                if (others.length === 2 && others[0] === others[1]) {
+                    return { type: 'CHERRY_MIX', symbol: 'CHERRY', ...LINE_PAYOUTS.CHERRY_MIX };
+                }
+            }
+            return null;
+        }
+
+        // Evaluates all active paylines independently plus board-wide cherry scatter (3+ anywhere)
+        function evaluateGrid(grid, activeLines) {
+            const winningLineIds = [];
+            const winCells = new Set();
+            const scatterCells = new Set();
+            let totalMult = 0;
+            let totalPt = 0;
+            let totalWins = 0;
+            let replayLines = 0;
+            let highestRank = 0;
+            let hasSeven = false;
+            let hasBar = false;
+            let hasCherryLine = false;
+
+            for (const line of activeLines) {
+                const [c0, r0] = line.coords[0];
+                const [c1, r1] = line.coords[1];
+                const [c2, r2] = line.coords[2];
+                const match = checkLineMatch(grid[c0][r0], grid[c1][r1], grid[c2][r2]);
+                if (!match) continue;
+
+                winningLineIds.push(line.id);
+                line.coords.forEach(([c, r]) => winCells.add(`${c},${r}`));
+                totalMult += match.mult;
+                totalPt += match.pt;
+                totalWins++;
+                if (match.isReplay) replayLines++;
+                if (match.rank > highestRank) highestRank = match.rank;
+                if (match.type === 'SEVEN') hasSeven = true;
+                if (match.type === 'BAR') hasBar = true;
+                if (match.type === 'CHERRY_LINE3' || match.type === 'CHERRY_MIX') hasCherryLine = true;
+            }
+
+            // Cherry scatter (3 = 1x, 4+ = 2x) when no cherry line win already paid those cherries
+            let scatterWin = null;
+            if (!hasCherryLine) {
+                const cherryCoords = [];
+                for (let col = 0; col < 3; col++) {
+                    for (let row = 0; row < 3; row++) {
+                        if (grid[col][row] === 'CHERRY') cherryCoords.push([col, row]);
+                    }
+                }
+                if (cherryCoords.length >= 3) {
+                    const count = cherryCoords.length;
+                    const mult = count >= 4 ? 2 : 1;
+                    const rank = count >= 4 ? 2 : 1;
+                    const pt = count >= 4 ? SYMBOLS.CHERRY.pt + 3 : SYMBOLS.CHERRY.pt;
+                    scatterWin = { count, mult, rank, pt };
+                    cherryCoords.forEach(([c, r]) => scatterCells.add(`${c},${r}`));
+                    totalMult += mult;
+                    totalPt += pt;
+                    totalWins++;
+                    if (rank > highestRank) highestRank = rank;
+                }
+            }
+
+            return {
+                isWin: totalWins > 0,
+                totalWins,
+                winningLineIds,
+                winCells,
+                scatterCells,
+                totalMult,
+                totalPt,
+                replayLines,
+                highestRank,
+                hasSeven,
+                hasBar,
+                scatterWin
+            };
+        }
+
+        // Generates a 3x3 stop grid matching the lottery outcome with no vertical triples
+        function buildGridForOutcome(outcome, activeLines) {
+            const safeLines = activeLines && activeLines.length ? activeLines : [PAYLINES[1]];
+            const lowerFiller = ['WATERMELON', 'BELL', 'DIAMOND', 'REPLAY'];
+
+            if (outcome === 'LOSE') {
+                for (let attempt = 0; attempt < 320; attempt++) {
+                    const grid = createEmptyGrid();
+                    let cherries = 0;
+                    for (let col = 0; col < 3; col++) {
+                        for (let row = 0; row < 3; row++) {
+                            const allowCherry = cherries < 2 && Math.random() < 0.14;
+                            const sym = allowCherry ? 'CHERRY' : randomFrom(NON_CHERRY_KEYS);
+                            if (sym === 'CHERRY') cherries++;
+                            grid[col][row] = sym;
+                        }
+                    }
+                    if (!hasVerticalTriple(grid) && !evaluateGrid(grid, safeLines).isWin) {
+                        return grid;
+                    }
+                }
+                return [
+                    ['BELL', 'WATERMELON', 'DIAMOND'],
+                    ['WATERMELON', 'BELL', 'BAR'],
+                    ['DIAMOND', 'REPLAY', 'WATERMELON']
+                ];
+            }
+
+            if (outcome === 'CHERRY_SCATTER3' || outcome === 'CHERRY_SCATTER4') {
+                const needCount = outcome === 'CHERRY_SCATTER4' ? 4 : 3;
+                const allCoords = [];
+                for (let c = 0; c < 3; c++) {
+                    for (let r = 0; r < 3; r++) allCoords.push([c, r]);
+                }
+                for (let attempt = 0; attempt < 320; attempt++) {
+                    const grid = createEmptyGrid();
+                    const pool = allCoords.slice();
+                    const colCount = [0, 0, 0];
+                    let placed = 0;
+                    while (placed < needCount && pool.length > 0) {
+                        const idx = Math.floor(Math.random() * pool.length);
+                        const [c, r] = pool.splice(idx, 1)[0];
+                        if (colCount[c] >= 2) continue;
+                        grid[c][r] = 'CHERRY';
+                        colCount[c]++;
+                        placed++;
+                    }
+                    for (let c = 0; c < 3; c++) {
+                        for (let r = 0; r < 3; r++) {
+                            if (grid[c][r] === null) grid[c][r] = randomFrom(NON_CHERRY_KEYS);
+                        }
+                    }
+                    if (hasVerticalTriple(grid)) continue;
+                    const res = evaluateGrid(grid, safeLines);
+                    if (res.scatterWin && res.scatterWin.count === needCount && res.winningLineIds.length === 0) {
+                        return grid;
+                    }
+                }
+                return needCount === 4
+                    ? [
+                        ['CHERRY', 'CHERRY', 'DIAMOND'],
+                        ['BELL', 'WATERMELON', 'CHERRY'],
+                        ['CHERRY', 'BAR', 'REPLAY']
+                    ]
+                    : [
+                        ['CHERRY', 'BELL', 'DIAMOND'],
+                        ['WATERMELON', 'REPLAY', 'CHERRY'],
+                        ['BAR', 'CHERRY', 'BELL']
+                    ];
+            }
+
+            const targetLine = randomFrom(safeLines);
+
+            if (outcome === 'CHERRY_MIX') {
+                const pairPool = ['WATERMELON', 'BELL', 'DIAMOND', 'REPLAY', 'BAR', 'SEVEN'];
+                for (let attempt = 0; attempt < 260; attempt++) {
+                    const grid = createEmptyGrid();
+                    const pairSym = randomFrom(pairPool);
+                    const cherrySlot = Math.floor(Math.random() * 3);
+                    targetLine.coords.forEach(([c, r], idx) => {
+                        grid[c][r] = idx === cherrySlot ? 'CHERRY' : pairSym;
+                    });
+                    for (let c = 0; c < 3; c++) {
+                        for (let r = 0; r < 3; r++) {
+                            if (grid[c][r] === null) grid[c][r] = randomFrom(lowerFiller);
+                        }
+                    }
+                    if (hasVerticalTriple(grid)) continue;
+                    const res = evaluateGrid(grid, safeLines);
+                    if (res.winningLineIds.length === 1 && res.winningLineIds[0] === targetLine.id && !res.scatterWin) {
+                        return grid;
+                    }
+                }
+                const mixFallback = createEmptyGrid();
+                targetLine.coords.forEach(([c, r], idx) => {
+                    mixFallback[c][r] = idx === 0 ? 'CHERRY' : 'BELL';
+                });
+                const mixSafe = ['WATERMELON', 'DIAMOND', 'REPLAY'];
+                for (let c = 0; c < 3; c++) {
+                    for (let r = 0; r < 3; r++) {
+                        if (mixFallback[c][r] === null) mixFallback[c][r] = mixSafe[(c + r) % mixSafe.length];
+                    }
+                }
+                return mixFallback;
+            }
+
+            // Standard 3-of-a-kind line wins (SEVEN, BAR, DIAMOND, BELL, WATERMELON, CHERRY_LINE3, REPLAY)
+            const lineSymbol = outcome === 'CHERRY_LINE3' ? 'CHERRY' : outcome;
+            const targetInfo = LINE_PAYOUTS[outcome] || LINE_PAYOUTS.BELL;
+            const allowMultiSame = ['BELL', 'WATERMELON', 'REPLAY'].includes(lineSymbol);
+
+            for (let attempt = 0; attempt < 260; attempt++) {
+                const grid = createEmptyGrid();
+                targetLine.coords.forEach(([c, r]) => { grid[c][r] = lineSymbol; });
+                for (let c = 0; c < 3; c++) {
+                    for (let r = 0; r < 3; r++) {
+                        if (grid[c][r] !== null) continue;
+                        if (allowMultiSame && Math.random() < 0.22) {
+                            grid[c][r] = lineSymbol;
+                        } else {
+                            grid[c][r] = randomFrom(lowerFiller);
+                        }
+                    }
+                }
+                if (hasVerticalTriple(grid)) continue;
+                const res = evaluateGrid(grid, safeLines);
+                if (
+                    res.winningLineIds.includes(targetLine.id) &&
+                    !res.scatterWin &&
+                    res.hasSeven === (lineSymbol === 'SEVEN') &&
+                    res.hasBar === (lineSymbol === 'BAR') &&
+                    res.highestRank <= targetInfo.rank
+                ) {
+                    return grid;
+                }
+            }
+
+            const fallback = createEmptyGrid();
+            targetLine.coords.forEach(([c, r]) => { fallback[c][r] = lineSymbol; });
+            // Guarantee no vertical triple on any column in the fallback board
+            for (let col = 0; col < 3; col++) {
+                const safePool = lowerFiller.filter(sym => sym !== lineSymbol);
+                for (let row = 0; row < 3; row++) {
+                    if (fallback[col][row] === null) {
+                        fallback[col][row] = safePool[(col + row) % safePool.length];
+                    }
+                }
+            }
+            return fallback;
+        }
+
+        // ============================================================
+        // 5. UI RENDERING, HIGHLIGHTS, POPUPS & CUT-IN OVERLAY
+        // ============================================================
+        function renderSymbolMarkup(symKey) {
+            if (symKey === 'BAR') {
+                return '<span class="symbol-bar">BAR</span>';
+            }
+            const info = SYMBOLS[symKey] || SYMBOLS.CHERRY;
+            return `<span class="symbol-emoji">${info.emoji}</span>`;
+        }
+
+        function renderSymbolCell(symKey, extraClass = '') {
+            const div = document.createElement('div');
+            div.className = `symbol-cell${extraClass ? ' ' + extraClass : ''}`;
+            div.innerHTML = renderSymbolMarkup(symKey);
+            return div;
+        }
+
+        function getCellHeight() {
+            const h = el.reels[0] ? el.reels[0].clientHeight : 0;
+            return h > 0 ? h / 3 : (window.innerWidth >= 640 ? 86 : 76);
+        }
+
+        function renderAllStaticReels() {
+            for (let col = 0; col < 3; col++) {
+                const strip = el.reels[col].querySelector('.reel-strip');
+                strip.innerHTML = '';
+                strip.style.transform = 'translateY(0px)';
+                for (let row = 0; row < 3; row++) {
+                    const key = `${col},${row}`;
+                    const cls = state.winCells.has(key) ? 'win-cell' : (state.scatterCells.has(key) ? 'scatter-cell' : '');
+                    strip.appendChild(renderSymbolCell(state.currentGrid[col][row], cls));
+                }
+            }
+        }
+
+        function renderPaylineGuides(winningIds = []) {
+            if (!el.paylineSvg) return;
+            const activeLines = getActivePaylines(state.bet);
+            const activeIds = new Set(activeLines.map(l => l.id));
+            const winSet = new Set(winningIds);
+            const hasAnyWin = winningIds.length > 0;
+
+            el.paylineSvg.innerHTML = '';
+            const svgNS = 'http://www.w3.org/2000/svg';
+            for (const line of activeLines) {
+                const isWin = winSet.has(line.id);
+                const ln = document.createElementNS(svgNS, 'line');
+                ln.setAttribute('x1', String(line.svg[0]));
+                ln.setAttribute('y1', String(line.svg[1]));
+                ln.setAttribute('x2', String(line.svg[2]));
+                ln.setAttribute('y2', String(line.svg[3]));
+                ln.setAttribute('stroke', line.color);
+                ln.setAttribute('stroke-linecap', 'round');
+                if (isWin) {
+                    ln.setAttribute('stroke-width', '6.5');
+                    ln.setAttribute('opacity', '1');
+                    ln.setAttribute('class', 'svg-line-win');
+                    ln.style.filter = `drop-shadow(0 0 6px ${line.color})`;
+                } else {
+                    ln.setAttribute('stroke-width', '2.2');
+                    ln.setAttribute('opacity', hasAnyWin ? '0.14' : '0.32');
+                    if (line.id >= 4) ln.setAttribute('stroke-dasharray', '6 5');
+                }
+                el.paylineSvg.appendChild(ln);
+            }
+
+            el.lineBadges.forEach(badge => {
+                const id = Number(badge.dataset.line);
+                const lineObj = PAYLINES.find(l => l.id === id);
+                const isActive = activeIds.has(id);
+                const isWin = winSet.has(id);
+                badge.classList.toggle('active', isActive);
+                badge.classList.toggle('win', isWin);
+                badge.style.backgroundColor = isActive && lineObj ? lineObj.color : '';
+            });
+        }
+
+        function clearHighlights() {
+            state.winningLineIds = [];
+            state.winCells.clear();
+            state.scatterCells.clear();
+            el.reelShell.classList.remove('reach-glow');
+            el.reels.forEach(reel => {
+                reel.querySelectorAll('.win-cell, .scatter-cell').forEach(cell => {
+                    cell.classList.remove('win-cell', 'scatter-cell');
+                });
+            });
+            renderPaylineGuides([]);
+        }
+
+        function applyWinHighlights(evalRes) {
+            state.winningLineIds = evalRes.winningLineIds.slice();
+            state.winCells = new Set(evalRes.winCells);
+            state.scatterCells = new Set(evalRes.scatterCells);
+            renderAllStaticReels();
+            renderPaylineGuides(state.winningLineIds);
+        }
+
+        function renderFeverEnergyMeter() {
+            const pct = Math.max(0, Math.min(100, Math.round(state.feverEnergy)));
+            el.feverEnergyText.textContent = `${pct}%`;
+            const litCount = Math.max(0, Math.min(10, Math.ceil(pct / 10)));
+            const litClass = pct >= 60 ? 'lit-high' : (pct >= 30 ? 'lit-mid' : 'lit-low');
+            el.feverEnergyBlocks.forEach((block, idx) => {
+                block.classList.remove('lit-high', 'lit-mid', 'lit-low');
+                if (idx < litCount) block.classList.add(litClass);
+            });
+        }
+
+        function renderChancePips() {
+            el.chancePips.innerHTML = '';
+            for (let i = 0; i < CHANCE_SPINS_TOTAL; i++) {
+                const pip = document.createElement('span');
+                const lit = i < state.chanceSpins;
+                pip.className = lit
+                    ? 'inline-block w-8 h-3 rounded-sm bg-gradient-to-r from-purple-400 to-cyan-300 border border-white/80 shadow-[0_0_8px_rgba(192,132,252,0.75)]'
+                    : 'inline-block w-8 h-3 rounded-sm bg-slate-800 border border-slate-700';
+                el.chancePips.appendChild(pip);
+            }
+            el.chanceLeftText.textContent = `${state.chanceSpins} LEFT`;
+        }
+
+        function showPopup(targetEl, text) {
+            if (!targetEl) return;
+            targetEl.textContent = String(text).replace(/[!！]+/g, '');
+            targetEl.classList.remove('show');
+            void targetEl.offsetWidth;
+            targetEl.classList.add('show');
+        }
+
+        function showCutin(sub, main, desc, durationMs = 1250) {
+            return new Promise(resolve => {
+                if (state.cutinTimer) {
+                    clearTimeout(state.cutinTimer);
+                    state.cutinTimer = null;
+                }
+                el.cutinSub.textContent = String(sub).replace(/[!！]+/g, '');
+                el.cutinMain.textContent = String(main).replace(/[!！]+/g, '');
+                el.cutinDesc.textContent = String(desc).replace(/[!！]+/g, '');
+                el.cutinOverlay.classList.add('active');
+                state.cutinTimer = setTimeout(() => {
+                    el.cutinOverlay.classList.remove('active');
+                    state.cutinTimer = null;
+                    resolve();
+                }, durationMs);
+            });
+        }
+
+        function syncBgm() {
+            if (state.isFinalSpin) {
+                sound.setBgmMode('FINAL');
+            } else if (state.isFever) {
+                sound.setBgmMode('FEVER');
+            } else if (state.chanceSpins > 0) {
+                sound.setBgmMode('CHANCE');
+            } else {
+                sound.setBgmMode(sound.bgmTrack);
+            }
+            if (typeof syncAudioUI === 'function') syncAudioUI();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function animateCreditAdd(amount) {
+            return new Promise(resolve => {
+                if (amount <= 0) {
+                    resolve();
+                    return;
+                }
+                showPopup(el.winPopup, `+${amount}`);
+                const steps = Math.min(18, Math.max(4, Math.ceil(amount / 8)));
+                const intervalMs = 42;
+                let currentStep = 0;
+                let addedSoFar = 0;
+                const timer = setInterval(() => {
+                    currentStep++;
+                    const targetTotal = currentStep >= steps ? amount : Math.floor((amount * currentStep) / steps);
+                    const delta = targetTotal - addedSoFar;
+                    addedSoFar = targetTotal;
+                    state.credit += delta;
+                    el.credit.textContent = String(state.credit);
+                    sound.playCoinTick(currentStep);
+                    if (currentStep >= steps) {
+                        clearInterval(timer);
+                        resolve();
+                    }
+                }, intervalMs);
+            });
+        }
+
+        function updateUI() {
+            // Cabinet visual theme
+            el.cabinet.classList.toggle('mode-final', state.isFinalSpin);
+            el.cabinet.classList.toggle('mode-fever', state.isFever && !state.isFinalSpin);
+            el.cabinet.classList.toggle('mode-chance', !state.isFever && state.chanceSpins > 0);
+
+            // Primary focal counters
+            el.credit.textContent = String(state.credit);
+            el.bet.textContent = String(state.bet);
+            el.win.textContent = String(state.winCount);
+            el.spins.textContent = String(state.totalSpins);
+            el.paySeven.textContent = state.isFever ? 'JP' : '100x';
+
+            // Free spin badge
+            if (state.freeSpins > 0) {
+                el.freeSpinBadge.textContent = `FREE SPIN × ${state.freeSpins}`;
+                el.freeSpinBadge.classList.remove('hidden');
+            } else {
+                el.freeSpinBadge.classList.add('hidden');
+            }
+
+            // Meter dock switching
+            if (state.isFever || state.isFinalSpin) {
+                el.feverGaugeCard.classList.add('hidden');
+                el.chanceStatusBar.classList.add('hidden');
+                el.feverStatusBar.classList.remove('hidden');
+                el.fever777Preview.textContent = `777: ${calcFeverSuperJackpot(state.feverPoints)}`;
+                el.feverTotalWin.textContent = String(state.feverTotalWin);
+                if (state.isFinalSpin) {
+                    el.feverNormalMeterWrap.classList.add('hidden');
+                    el.finalSpinMeterWrap.classList.remove('hidden');
+                } else {
+                    el.feverNormalMeterWrap.classList.remove('hidden');
+                    el.finalSpinMeterWrap.classList.add('hidden');
+                    renderFeverEnergyMeter();
+                }
+            } else if (state.chanceSpins > 0) {
+                el.feverGaugeCard.classList.add('hidden');
+                el.feverStatusBar.classList.add('hidden');
+                el.chanceStatusBar.classList.remove('hidden');
+                renderChancePips();
+            } else {
+                el.chanceStatusBar.classList.add('hidden');
+                el.feverStatusBar.classList.add('hidden');
+                el.feverGaugeCard.classList.remove('hidden');
+                const pct = Math.min(100, (state.feverPoints / FEVER_MAX_POINTS) * 100);
+                el.feverProgressBar.style.width = `${pct}%`;
+                el.feverPtText.textContent = `${state.feverPoints} / ${FEVER_MAX_POINTS} PT`;
+                el.feverGaugeCard.classList.toggle('gauge-near-full', state.feverPoints >= FEVER_MAX_POINTS * 0.8);
+                el.betBonusBadge.classList.toggle('hidden', state.bet < 3);
+                el.gaugeLabel.textContent = state.feverPoints >= FEVER_MAX_POINTS ? 'FEVER READY' : 'FEVER GAUGE';
+            }
+
+            // Control lock states & out-of-medals refill bar
+            const needsRefill = !state.isSpinning && !state.isTransitioning && state.credit === 0 && state.freeSpins === 0 && !state.isFinalSpin;
+            el.normalControls.classList.toggle('hidden', needsRefill);
+            el.refillBar.classList.toggle('hidden', !needsRefill);
+
+            const lockBet = state.isSpinning || state.isTransitioning || state.isFever || state.isFinalSpin || state.chanceSpins > 0 || state.freeSpins > 0;
+            el.betOneBtn.disabled = lockBet;
+            el.maxBetBtn.disabled = lockBet || state.credit < 3;
+            el.spinBtn.disabled = state.isSpinning || state.isTransitioning;
+
+            el.spinBtn.classList.remove('text-xs', 'text-sm', 'sm:text-sm', 'sm:text-base');
+            if (state.isFinalSpin) {
+                el.spinBtn.innerHTML = 'FINAL SPIN<span class="block text-[9px] font-bold tracking-widest text-amber-100/95 leading-none mt-0.5">FREE · NO RISK</span>';
+                el.spinBtn.classList.add('text-xs', 'sm:text-sm');
+            } else if (state.freeSpins > 0) {
+                el.spinBtn.textContent = 'FREE SPIN';
+                el.spinBtn.classList.add('text-sm', 'sm:text-base');
+            } else if (state.isFever || state.chanceSpins > 0) {
+                const req = state.bet * HIGH_RISK_BET_MULT;
+                el.spinBtn.textContent = state.credit < req ? `ALL-IN (${state.credit})` : `SPIN (${req})`;
+                el.spinBtn.classList.add('text-xs', 'sm:text-sm');
+            } else {
+                const cost = Math.min(state.bet, state.credit || state.bet);
+                el.spinBtn.textContent = cost < state.bet ? `SPIN (${cost})` : 'SPIN';
+                el.spinBtn.classList.add('text-sm', 'sm:text-base');
+            }
+
+            el.stopBtns.forEach((btn, idx) => {
+                const armed = state.isSpinning && state.reelStates[idx];
+                btn.disabled = !armed;
+                btn.classList.toggle('armed', armed);
+            });
+
+            renderPaylineGuides(state.winningLineIds);
+            if (typeof syncAudioUI === 'function') syncAudioUI();
+        }
+
+        // ============================================================
+        // 6. REEL ANIMATION & MANUAL STOP ENGINE
+        // ============================================================
+        function startSpin() {
+            if (state.isSpinning || state.isTransitioning) return;
+            if (state.credit === 0 && state.freeSpins === 0 && !state.isFinalSpin) return;
+
+            sound.ensureRawContext();
+            sound.playLever();
+            clearHighlights();
+
+            state.currentSpinWasFinal = state.isFinalSpin;
+            state.currentSpinWasFever = state.isFever;
+            state.currentSpinWasChance = !state.isFever && state.chanceSpins > 0;
+            state.currentSpinWasFree = !state.isFinalSpin && state.freeSpins > 0;
+
+            let cost = 0;
+            let effectiveBet = state.bet;
+            if (state.currentSpinWasFinal) {
+                cost = 0;
+                effectiveBet = state.bet;
+            } else if (state.currentSpinWasFree) {
+                state.freeSpins = Math.max(0, state.freeSpins - 1);
+                cost = 0;
+                effectiveBet = state.bet;
+            } else if (state.currentSpinWasFever || state.currentSpinWasChance) {
+                const required = state.bet * HIGH_RISK_BET_MULT;
+                cost = Math.min(state.credit, required);
+                state.credit -= cost;
+                effectiveBet = cost < required ? Math.max(1, Math.round(cost / HIGH_RISK_BET_MULT)) : state.bet;
+            } else {
+                cost = Math.min(state.bet, state.credit);
+                state.credit -= cost;
+                effectiveBet = cost;
+            }
+
+            state.currentEffectiveBet = effectiveBet;
+            state.currentActiveLines = getActivePaylines(effectiveBet);
+            state.totalSpins++;
+            state.isSpinning = true;
+            state.isReach = false;
+            state.reelStates = [true, true, true];
+            state.spinToken++;
+            const token = state.spinToken;
+
+            // Choose weighted table for current mode and generate target 3x3 grid
+            const table = (state.currentSpinWasFever || state.currentSpinWasFinal)
+                ? FEVER_LOTTERY_TABLE
+                : (state.currentSpinWasChance ? CHANCE_LOTTERY_TABLE : NORMAL_LOTTERY_TABLE);
+            state.currentOutcome = drawLottery(table);
+            state.targetGrid = buildGridForOutcome(state.currentOutcome, state.currentActiveLines);
+
+            el.status.textContent = state.currentSpinWasFinal
+                ? 'FINAL SPIN · GOOD LUCK'
+                : (state.currentSpinWasFever ? 'FEVER SPINNING' : (state.currentSpinWasChance ? 'CHANCE SPINNING' : 'SPINNING'));
+
+            sound.startSpinLoop();
+            syncBgm();
+            updateUI();
+
+            // Detect 7/BAR reach opportunity on cols 0 & 1 across active lines
+            const hasReachPair = state.currentActiveLines.some(line => {
+                const s0 = state.targetGrid[line.coords[0][0]][line.coords[0][1]];
+                const s1 = state.targetGrid[line.coords[1][0]][line.coords[1][1]];
+                return s0 === s1 && (s0 === 'SEVEN' || s0 === 'BAR');
+            });
+
+            const autoDurations = [520, 860, hasReachPair ? 1980 : 1220];
+            for (let col = 0; col < 3; col++) {
+                beginReelAnimation(col, autoDurations[col], hasReachPair, token);
+            }
+        }
+
+        function beginReelAnimation(col, autoStopMs, hasReachPair, token) {
+            const strip = el.reels[col].querySelector('.reel-strip');
+            const cellH = getCellHeight();
+            const fillerCount = 16 + col * 8;
+            const totalCells = 3 + fillerCount + 3;
+            const frag = document.createDocumentFragment();
+
+            // Build strip sequence guaranteeing no 3 identical symbols appear consecutively (including boundaries)
+            const stripSymbols = [];
+            for (let r = 0; r < 3; r++) stripSymbols.push(state.targetGrid[col][r]);
+            for (let i = 0; i < fillerCount; i++) {
+                const len = stripSymbols.length;
+                const prev1 = stripSymbols[len - 1];
+                const prev2 = stripSymbols[len - 2];
+                let pool = SYMBOL_KEYS;
+                if (prev1 === prev2) {
+                    pool = pool.filter(s => s !== prev1);
+                }
+                if (i === fillerCount - 1) {
+                    const next1 = state.currentGrid[col][0];
+                    const next2 = state.currentGrid[col][1];
+                    if (prev1 === next1 || next1 === next2) {
+                        pool = pool.filter(s => s !== next1);
+                    }
+                }
+                stripSymbols.push(randomFrom(pool.length ? pool : SYMBOL_KEYS));
+            }
+            for (let r = 0; r < 3; r++) stripSymbols.push(state.currentGrid[col][r]);
+            for (const symKey of stripSymbols) frag.appendChild(renderSymbolCell(symKey));
+
+            strip.innerHTML = '';
+            strip.appendChild(frag);
+
+            const startY = -(totalCells - 3) * cellH;
+            let posY = startY;
+            strip.style.transform = `translateY(${posY}px)`;
+
+            const anim = {
+                rafId: null,
+                timerId: null,
+                lastTime: performance.now(),
+                speed: 1450 + col * 90,
+                snapping: false,
+                snapStartTime: 0,
+                snapStartY: 0,
+                snapDuration: 155,
+                hasReachPair
+            };
+            state.reelAnims[col] = anim;
+
+            const step = (now) => {
+                if (token !== state.spinToken || !state.reelStates[col]) return;
+                const dt = Math.min(0.05, (now - anim.lastTime) / 1000);
+                anim.lastTime = now;
+
+                if (anim.snapping) {
+                    const progress = Math.min(1, (now - anim.snapStartTime) / anim.snapDuration);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    posY = anim.snapStartY * (1 - eased);
+                    strip.style.transform = `translateY(${posY}px)`;
+                    if (progress >= 1) {
+                        finishSingleReel(col, token);
+                        return;
+                    }
+                } else {
+                    posY += anim.speed * dt;
+                    if (posY >= 0) {
+                        posY = startY + (posY % Math.abs(startY));
+                    }
+                    strip.style.transform = `translateY(${posY}px)`;
+                }
+                anim.rafId = requestAnimationFrame(step);
+            };
+
+            anim.rafId = requestAnimationFrame(step);
+            anim.timerId = setTimeout(() => stopReel(col), autoStopMs);
+        }
+
+        function stopReel(col) {
+            if (!state.isSpinning || !state.reelStates[col]) return;
+            const anim = state.reelAnims[col];
+            if (!anim || anim.snapping) return;
+            if (anim.timerId) {
+                clearTimeout(anim.timerId);
+                anim.timerId = null;
+            }
+            const strip = el.reels[col].querySelector('.reel-strip');
+            const match = /translateY\(([-\d.]+)px\)/.exec(strip.style.transform);
+            const currentY = match ? parseFloat(match[1]) : -getCellHeight() * 2;
+            anim.snapping = true;
+            anim.snapStartTime = performance.now();
+            anim.snapStartY = Math.min(-getCellHeight() * 0.4, currentY);
+        }
+
+        function finishSingleReel(col, token) {
+            if (token !== state.spinToken) return;
+            const anim = state.reelAnims[col];
+            if (anim) {
+                if (anim.rafId) cancelAnimationFrame(anim.rafId);
+                if (anim.timerId) clearTimeout(anim.timerId);
+                state.reelAnims[col] = null;
+            }
+            state.reelStates[col] = false;
+            state.currentGrid[col] = state.targetGrid[col].slice();
+
+            const strip = el.reels[col].querySelector('.reel-strip');
+            strip.innerHTML = '';
+            strip.style.transform = 'translateY(0px)';
+            for (let r = 0; r < 3; r++) {
+                strip.appendChild(renderSymbolCell(state.currentGrid[col][r]));
+            }
+
+            const hasHot = state.currentGrid[col].some(s => s === 'SEVEN' || s === 'BAR');
+            sound.playReelStop(col, hasHot);
+
+            // Check reach tension once left and middle reels have both stopped
+            if (!state.reelStates[0] && !state.reelStates[1] && state.reelStates[2] && !state.isReach) {
+                const reachNow = state.currentActiveLines.some(line => {
+                    const s0 = state.currentGrid[line.coords[0][0]][line.coords[0][1]];
+                    const s1 = state.currentGrid[line.coords[1][0]][line.coords[1][1]];
+                    return s0 === s1 && (s0 === 'SEVEN' || s0 === 'BAR');
+                });
+                if (reachNow) {
+                    state.isReach = true;
+                    el.reelShell.classList.add('reach-glow');
+                    el.status.textContent = 'REACH · 7 / BAR CHANCE';
+                    sound.startReachLoop();
+                }
+            }
+
+            updateUI();
+
+            if (!state.reelStates.some(Boolean)) {
+                sound.stopSpinLoop();
+                sound.stopReachLoop();
+                el.reelShell.classList.remove('reach-glow');
+                state.isSpinning = false;
+                state.isTransitioning = true;
+                updateUI();
+                handleSpinComplete();
+            }
+        }
+
+        // ============================================================
+        // 7. MODE TRANSITIONS & SPIN RESULT HANDLER
+        // ============================================================
+        async function triggerFeverTime(reasonText = 'FEVER UNLOCKED') {
+            state.isFever = true;
+            state.isFinalSpin = false;
+            state.feverEnergy = 100;
+            state.feverTotalWin = 0;
+            state.chanceSpins = 0;
+            syncBgm();
+            sound.playFeverTrigger();
+            updateUI();
+            await showCutin(reasonText, 'FEVER TIME', 'ENERGY 100% · BET ×3', 1450);
+            el.status.textContent = 'FEVER TIME · 777 = JACKPOT';
+            state.isTransitioning = false;
+            updateUI();
+        }
+
+        async function triggerChanceZone() {
+            state.chanceSpins = CHANCE_SPINS_TOTAL;
+            syncBgm();
+            sound.playChanceTrigger();
+            updateUI();
+            await showCutin('SUDDEN EVENT', 'CHANCE ZONE', '3 SPINS · BET ×3 · PT ×2', 1300);
+            el.status.textContent = 'CHANCE ZONE · BAR OR 7 = FEVER';
+            state.isTransitioning = false;
+            updateUI();
+        }
+
+        async function handleSpinComplete() {
+            const evalRes = evaluateGrid(state.currentGrid, state.currentActiveLines);
+            let payout = 0;
+
+            if (evalRes.isWin) {
+                state.winCount += evalRes.totalWins;
+                applyWinHighlights(evalRes);
+
+                if (evalRes.hasSeven && (state.currentSpinWasFever || state.currentSpinWasFinal)) {
+                    payout = calcFeverSuperJackpot(state.feverPoints);
+                    sound.playWin('seven');
+                } else {
+                    payout = evalRes.totalMult * state.currentEffectiveBet;
+                    const tier = evalRes.hasSeven ? 'seven'
+                        : (evalRes.highestRank >= 5 ? 'high'
+                        : (evalRes.highestRank >= 4 ? 'mid'
+                        : (evalRes.replayLines > 0 && payout === 0 ? 'replay' : 'low')));
+                    sound.playWin(tier);
+                }
+
+                if (evalRes.replayLines > 0 && !state.currentSpinWasFinal) {
+                    state.freeSpins += evalRes.replayLines;
+                }
+
+                if (payout > 0) {
+                    if (state.currentSpinWasFever || state.currentSpinWasFinal) {
+                        state.feverTotalWin += payout;
+                    }
+                    await animateCreditAdd(payout);
+                }
+
+                const summaryParts = [];
+                if (evalRes.totalMult > 0 || (evalRes.hasSeven && (state.currentSpinWasFever || state.currentSpinWasFinal))) {
+                    summaryParts.push(`WIN +${payout}`);
+                }
+                if (evalRes.replayLines > 0 && !state.currentSpinWasFinal) {
+                    summaryParts.push(`FREE +${evalRes.replayLines}`);
+                }
+                if (evalRes.scatterWin) {
+                    summaryParts.push(`🍒×${evalRes.scatterWin.count}`);
+                }
+                el.status.textContent = summaryParts.join(' · ') || 'WIN';
+            } else {
+                sound.playMiss();
+                el.status.textContent = 'MISS';
+            }
+
+            // Branch by the mode in which this spin started
+            if (state.currentSpinWasFinal) {
+                if (evalRes.hasSeven) {
+                    const jp = payout;
+                    sound.playFinalSpinTrigger();
+                    await showCutin('DOUBLE JACKPOT', 'FINAL SPIN AGAIN', `777 +${jp} · LAST 1 FREE`, 1550);
+                    state.isFinalSpin = true;
+                    state.isFever = true;
+                    state.isTransitioning = false;
+                    syncBgm();
+                    updateUI();
+                    return;
+                }
+                const total = state.feverTotalWin;
+                const donePt = state.feverPoints;
+                sound.setBgmMode('NONE');
+                sound.playFeverEnd(false);
+                await showCutin(`FINAL TOTAL ${total}`, 'FEVER COMPLETE', `RESET ${donePt} PT TO 0`, 1550);
+                state.isFever = false;
+                state.isFinalSpin = false;
+                state.feverEnergy = 0;
+                state.feverPoints = 0;
+                state.freeSpins = 0;
+                el.status.textContent = `FEVER COMPLETE · TOTAL ${total}`;
+                state.isTransitioning = false;
+                syncBgm();
+                updateUI();
+                return;
+            } else if (state.currentSpinWasFever) {
+                // Points keep accumulating throughout FEVER so 777 jackpot climbs
+                const basePt = evalRes.isWin ? evalRes.totalPt : 3;
+                const ptMult = state.bet >= 3 ? 1.5 : 1;
+                const ptGain = Math.round(basePt * ptMult);
+                state.feverPoints += ptGain;
+
+                if (evalRes.hasSeven) {
+                    state.isFinalSpin = true;
+                    sound.playFinalSpinTrigger();
+                    updateUI();
+                    await showCutin(`SUPER JACKPOT +${payout}`, 'FINAL SPIN', 'LAST 1 SPIN · NO RISK · FREE', 1700);
+                    el.status.textContent = 'FINAL SPIN READY · NO RISK';
+                    state.isTransitioning = false;
+                    syncBgm();
+                    updateUI();
+                    return;
+                }
+
+                // Energy drop by highest hit rank (miss -50%, low -15%, mid -10%)
+                const drop = !evalRes.isWin ? 50 : (evalRes.highestRank >= 4 ? 10 : 15);
+                state.feverEnergy = Math.max(0, state.feverEnergy - drop);
+                showPopup(el.energyDropPopup, `-${drop}%`);
+                renderFeverEnergyMeter();
+
+                if (state.credit === 0 && state.freeSpins === 0) {
+                    sound.setBgmMode('NONE');
+                    sound.playFeverEnd(true);
+                    const total = state.feverTotalWin;
+                    await showCutin(`TOTAL ${total}`, 'BUSTED', 'OUT OF MEDALS · FEVER RESET', 1500);
+                    state.isFever = false;
+                    state.isFinalSpin = false;
+                    state.feverEnergy = 0;
+                    state.feverPoints = 0;
+                    el.status.textContent = 'BUSTED · FEVER RESET';
+                } else if (state.feverEnergy <= 0) {
+                    sound.setBgmMode('NONE');
+                    sound.playFeverEnd(false);
+                    const total = state.feverTotalWin;
+                    await showCutin(`TOTAL ${total}`, 'FEVER COMPLETE', 'ENERGY 0% · RESET TO 0 PT', 1450);
+                    state.isFever = false;
+                    state.isFinalSpin = false;
+                    state.feverEnergy = 0;
+                    state.feverPoints = 0;
+                    el.status.textContent = `FEVER COMPLETE · TOTAL ${total}`;
+                }
+                state.isTransitioning = false;
+                syncBgm();
+                updateUI();
+                return;
+            } else {
+                // Normal / CHANCE ZONE branch
+                const basePt = evalRes.isWin ? evalRes.totalPt : 3;
+                const ptMult = state.currentSpinWasChance ? 2 : (state.bet >= 3 ? 1.5 : 1);
+                const ptGain = Math.round(basePt * ptMult);
+                state.feverPoints += ptGain;
+                showPopup(el.ptPopup, `+${ptGain} PT`);
+                sound.playPointGain(state.feverPoints >= FEVER_MAX_POINTS * 0.8);
+
+                // Breakthrough directly into FEVER when BAR or SEVEN hits during CHANCE ZONE
+                if (state.currentSpinWasChance && (evalRes.hasBar || evalRes.hasSeven)) {
+                    await triggerFeverTime('CHANCE BREAKTHROUGH');
+                    return;
+                }
+
+                if (state.currentSpinWasChance) {
+                    state.chanceSpins = Math.max(0, state.chanceSpins - 1);
+                }
+
+                // Check Option D BUSTED during CHANCE ZONE
+                if (state.currentSpinWasChance && state.credit === 0 && state.freeSpins === 0) {
+                    sound.setBgmMode('NONE');
+                    sound.playFeverEnd(true);
+                    state.chanceSpins = 0;
+                    const lostPt = state.feverPoints;
+                    state.feverPoints = 0;
+                    await showCutin(
+                        `LOST ${lostPt} PT`,
+                        'BUSTED',
+                        'OUT OF MEDALS · CHANCE RESET',
+                        1400
+                    );
+                    state.isTransitioning = false;
+                    syncBgm();
+                    updateUI();
+                    return;
+                }
+
+                // Trigger FEVER TIME when gauge reaches 250 PT (wait for refill if at 0 medals)
+                if (state.feverPoints >= FEVER_MAX_POINTS) {
+                    if (state.credit > 0 || state.freeSpins > 0) {
+                        await triggerFeverTime(`${FEVER_MAX_POINTS} PT REACHED`);
+                        return;
+                    }
+                    state.chanceSpins = 0;
+                    el.status.textContent = 'OUT OF MEDALS · INSERT FOR FEVER';
+                } else if (state.currentSpinWasChance && state.chanceSpins === 0) {
+                    el.status.textContent = 'CHANCE ENDED · NORMAL MODE';
+                } else if (!state.currentSpinWasChance && state.chanceSpins === 0 && state.credit > 0 && Math.random() < CHANCE_TRIGGER_RATE) {
+                    // Option C: Sudden automatic CHANCE ZONE trigger (3.5% on eligible normal spins)
+                    await triggerChanceZone();
+                    return;
+                }
+            }
+
+            state.isTransitioning = false;
+            syncBgm();
+            updateUI();
+        }
+
+        // ============================================================
+        // 8. AUDIO UI SYNC, EVENTS & INITIALIZATION
+        // ============================================================
+        // Synchronizes BGM/SFX buttons, sliders (0-1000%), gradient tracks, percentage labels, and BGM track pills
+        function syncAudioUI() {
+            const maxPct = Math.round(sound.maxVolume * 100);
+            const bgmPct = Math.round(sound.bgmVolume * 100);
+            const sfxPct = Math.round(sound.sfxVolume * 100);
+            const bgmFillPct = Math.max(0, Math.min(100, (bgmPct / maxPct) * 100));
+            const sfxFillPct = Math.max(0, Math.min(100, (sfxPct / maxPct) * 100));
+            const specialMode = state.isFinalSpin ? 'FINAL' : (state.isFever ? 'FEVER' : (state.chanceSpins > 0 ? 'CHANCE' : ''));
+
+            el.bgmBtn.textContent = sound.bgmEnabled ? 'BGM ON' : 'BGM OFF';
+            el.bgmBtn.classList.toggle('text-amber-300', sound.bgmEnabled);
+            el.bgmBtn.classList.toggle('text-slate-500', !sound.bgmEnabled);
+
+            el.soundBtn.textContent = sound.enabled ? 'SFX ON' : 'SFX OFF';
+            el.soundBtn.classList.toggle('text-cyan-300', sound.enabled);
+            el.soundBtn.classList.toggle('text-slate-500', !sound.enabled);
+
+            el.bgmVolSlider.value = String(bgmPct);
+            el.bgmVolSlider.style.setProperty('--vol-pct', `${bgmFillPct}%`);
+            el.bgmVolSlider.classList.toggle('muted', !sound.bgmEnabled);
+            el.bgmVolText.textContent = `${bgmPct}%`;
+            el.bgmVolText.classList.toggle('opacity-40', !sound.bgmEnabled);
+            el.bgmVolText.classList.toggle('text-red-300', sound.bgmEnabled && bgmPct > 500);
+            el.bgmVolText.classList.toggle('text-orange-300', sound.bgmEnabled && bgmPct > 200 && bgmPct <= 500);
+            el.bgmVolText.classList.toggle('text-amber-200', sound.bgmEnabled && bgmPct > 100 && bgmPct <= 200);
+            el.bgmVolText.classList.toggle('text-slate-300', !(sound.bgmEnabled && bgmPct > 100));
+
+            el.sfxVolSlider.value = String(sfxPct);
+            el.sfxVolSlider.style.setProperty('--vol-pct', `${sfxFillPct}%`);
+            el.sfxVolSlider.classList.toggle('muted', !sound.enabled);
+            el.sfxVolText.textContent = `${sfxPct}%`;
+            el.sfxVolText.classList.toggle('opacity-40', !sound.enabled);
+            el.sfxVolText.classList.toggle('text-red-300', sound.enabled && sfxPct > 500);
+            el.sfxVolText.classList.toggle('text-rose-300', sound.enabled && sfxPct > 200 && sfxPct <= 500);
+            el.sfxVolText.classList.toggle('text-cyan-200', sound.enabled && sfxPct > 100 && sfxPct <= 200);
+            el.sfxVolText.classList.toggle('text-slate-300', !(sound.enabled && sfxPct > 100));
+
+            el.bgmTrackBtns.forEach(btn => {
+                const isSelected = btn.dataset.track === sound.bgmTrack;
+                btn.classList.toggle('active', isSelected);
+                btn.classList.toggle('overridden', isSelected && Boolean(specialMode));
+            });
+
+            if (specialMode) {
+                el.bgmLiveBadge.textContent = specialMode;
+                el.bgmLiveBadge.classList.remove('hidden');
+            } else {
+                el.bgmLiveBadge.classList.add('hidden');
+            }
+        }
+
+        function bindEvents() {
+            let lastSfxPreviewTime = 0;
+            let audioUnlocked = false;
+
+            // Start normal-mode BGM automatically on the user's first interaction (browser autoplay policy)
+            const unlockAudioOnGesture = () => {
+                if (audioUnlocked) return;
+                audioUnlocked = true;
+                sound.ensureRawContext();
+                syncBgm();
+            };
+            window.addEventListener('pointerdown', unlockAudioOnGesture, { once: true });
+            window.addEventListener('keydown', unlockAudioOnGesture, { once: true });
+
+            el.bgmTrackBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const trackId = btn.dataset.track;
+                    sound.ensureRawContext();
+                    sound.setBgmTrack(trackId);
+                    if (sound.bgmEnabled) syncBgm();
+                    syncAudioUI();
+                });
+            });
+
+            el.bgmBtn.addEventListener('click', () => {
+                const on = sound.toggleBgm();
+                syncAudioUI();
+                if (on) syncBgm();
+            });
+
+            el.soundBtn.addEventListener('click', () => {
+                sound.toggle();
+                syncAudioUI();
+            });
+
+            el.bgmVolSlider.addEventListener('input', () => {
+                const pct = Number(el.bgmVolSlider.value);
+                sound.setBgmVolume(pct / 100);
+                syncAudioUI();
+                if (sound.bgmEnabled && pct > 0) {
+                    sound.ensureRawContext();
+                    syncBgm();
+                }
+            });
+
+            el.sfxVolSlider.addEventListener('input', () => {
+                const pct = Number(el.sfxVolSlider.value);
+                sound.setSfxVolume(pct / 100);
+                syncAudioUI();
+                // Light throttled preview clink while adjusting SFX volume
+                if (sound.enabled && pct > 0) {
+                    const now = Date.now();
+                    if (now - lastSfxPreviewTime >= 150) {
+                        lastSfxPreviewTime = now;
+                        sound.playCoinTick(0);
+                    }
+                }
+            });
+
+            el.betOneBtn.addEventListener('click', () => {
+                if (state.isSpinning || state.isTransitioning || state.isFever || state.chanceSpins > 0 || state.freeSpins > 0) return;
+                sound.playBet(false);
+                state.bet = (state.bet % 3) + 1;
+                clearHighlights();
+                const lines = state.bet === 1 ? '1 LINE' : (state.bet === 2 ? '3 LINES' : '5 LINES');
+                el.status.textContent = `BET ${state.bet} · ${lines}`;
+                updateUI();
+            });
+
+            el.maxBetBtn.addEventListener('click', () => {
+                if (state.isSpinning || state.isTransitioning || state.isFever || state.chanceSpins > 0 || state.freeSpins > 0 || state.credit < 3) return;
+                state.bet = 3;
+                sound.playBet(true);
+                updateUI();
+                startSpin();
+            });
+
+            el.spinBtn.addEventListener('click', () => startSpin());
+
+            el.stopBtns.forEach((btn, idx) => {
+                btn.addEventListener('click', () => stopReel(idx));
+            });
+
+            el.refillBtn.addEventListener('click', async () => {
+                sound.playMedalInsert();
+                clearHighlights();
+                state.credit = INITIAL_CREDIT;
+                if (!state.isFever && state.feverPoints >= FEVER_MAX_POINTS) {
+                    await triggerFeverTime(`${FEVER_MAX_POINTS} PT READY`);
+                } else {
+                    el.status.textContent = '100 MEDALS INSERTED · GOOD LUCK';
+                    updateUI();
+                }
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (state.isTransitioning) return;
+                    if (!state.isSpinning && state.credit === 0 && state.freeSpins === 0 && !state.isFinalSpin) {
+                        el.refillBtn.click();
+                    } else if (!state.isSpinning) {
+                        startSpin();
+                    } else {
+                        const nextIdx = state.reelStates.findIndex(Boolean);
+                        if (nextIdx !== -1) stopReel(nextIdx);
+                    }
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (!state.isSpinning) {
+                    renderAllStaticReels();
+                    renderPaylineGuides([]);
+                }
+            });
+        }
+
+        function init() {
+            syncAudioUI();
+            renderAllStaticReels();
+            renderPaylineGuides([]);
+            bindEvents();
+            updateUI();
+        }
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
